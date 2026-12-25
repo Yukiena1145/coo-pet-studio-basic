@@ -1,0 +1,6 @@
+# 形象工坊基础版的 Python 依赖
+# 推荐使用 Python 3.11 或更高版本
+Pillow>=10.0
+requests>=2.31
+numpy>=1.26
+opencv-python-headless>=4.8

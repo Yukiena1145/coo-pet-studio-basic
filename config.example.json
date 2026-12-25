@@ -1,0 +1,21 @@
+{
+  "network": {"proxy_url": ""},
+  "providers": {
+    "image": {"base_url": "", "api_key": "", "model": "", "timeout": 300},
+    "vision": {"base_url": "", "api_key": "", "model": "", "timeout": 180},
+    "chat": {"base_url": "", "api_key": "", "model": "", "timeout": 180}
+  },
+  "split": {
+    "comfy": "http://127.0.0.1:8188",
+    "output_dir": "",
+    "resolution": 640,
+    "steps": 12,
+    "depth": 256,
+    "lama": false,
+    "quant": "nf4"
+  },
+  "master": {"candidates": 3, "workers": 1, "retries": 1, "size": "1024x1536"},
+  "expr": {"mode": "deform", "items": []},
+  "install": {"target": "", "auto": false},
+  "pack": {"density": 3.2}
+}

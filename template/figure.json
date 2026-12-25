@@ -1,0 +1,689 @@
+{
+ "manifest": 2,
+ "api": 2,
+ "id": "charming-q",
+ "version": "1.0.0",
+ "name": {
+  "zh": "Charming Q",
+  "zh-Hant": "Charming Q",
+  "en": "Charming Q"
+ },
+ "about": {
+  "zh": "Charming Q：由 See-through 拆出的 20 层拼成的桌宠形象；粉红双马尾、黑蝴蝶结、白衬衫、淡紫领结配金铃铛、粉色围裙裙、黑过膝袜。",
+  "en": "Charming Q: a desktop pet built from 20 semantically split layers; pink twintails, black ribbon, white blouse, lilac bow with a gold bell, pink pinafore dress, black socks."
+ },
+ "author": "packgen",
+ "credits": [
+  {
+   "role": "角色原设",
+   "name": "参考图作者"
+  },
+  {
+   "role": "拆件与骨骼",
+   "name": "packgen (Option B: geometry solved from the drawing)"
+  }
+ ],
+ "entry": "figure.js",
+ "export": "createCharmingBody",
+ "model": "model.json",
+ "thumb": "thumbs/charming-q.png",
+ "axes": [
+  {
+   "id": "look",
+   "name": {
+    "zh": "外观",
+    "en": "Look"
+   },
+   "options": [
+    {
+     "id": "charm",
+     "name": {
+      "zh": "原色",
+      "en": "Original"
+     },
+     "thumb": "thumbs/charm.png",
+     "accent": "#F06BA8"
+    }
+   ]
+  }
+ ],
+ "presets": [
+  {
+   "id": "charm",
+   "pick": {
+    "look": "charm"
+   },
+   "name": {
+    "zh": "原色",
+    "en": "Original"
+   },
+   "accent": "#F06BA8",
+   "console": {
+    "light": {
+     "a": "#e8568f",
+     "a2": "#f58bb4",
+     "on": "#ffffff",
+     "t": "#c53d76",
+     "c3": "#e8a0c0",
+     "c4": "#8a8a90"
+    },
+    "dark": {
+     "a": "#f06ba8",
+     "a2": "#ff9dc4",
+     "on": "#2a0617",
+     "t": "#f58ab6",
+     "c3": "#c97aa0",
+     "c4": "#9a9aa0"
+    }
+   }
+  }
+ ],
+ "vocab": [
+  {
+   "id": "neutral",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "平静"
+    ]
+   },
+   "about": {
+    "zh": "默认的脸",
+    "en": "the default face"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "happy",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "开心",
+     "高兴"
+    ]
+   },
+   "about": {
+    "zh": "自然睁眼微笑，保留原本眼型",
+    "en": "smiles while keeping the original eye shape"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "wink",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "眨眼"
+    ]
+   },
+   "about": {
+    "zh": "闭一只眼",
+    "en": "winks one eye"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "love",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "喜欢",
+     "爱心"
+    ]
+   },
+   "about": {
+    "zh": "眼睛闪亮,冒小心心",
+    "en": "shiny eyes, little hearts float up"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "shy",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "害羞"
+    ]
+   },
+   "about": {
+    "zh": "脸红,眼神躲开",
+    "en": "blushes and looks away"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "surprised",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "惊讶",
+     "吃惊"
+    ]
+   },
+   "about": {
+    "zh": "眼睛睁大",
+    "en": "eyes go wide"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "angry",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "生气"
+    ]
+   },
+   "about": {
+    "zh": "压低眉毛，嘴角收紧，身体轻微发抖",
+    "en": "lowers the brows, tightens the mouth and trembles slightly"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "sad",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "难过",
+     "伤心"
+    ]
+   },
+   "about": {
+    "zh": "低头掉眼泪",
+    "en": "head lowered, tears fall"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "sleepy",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "犯困",
+     "困"
+    ]
+   },
+   "about": {
+    "zh": "一只眼半睁，一只眼慢慢闭合，轻轻打哈欠",
+    "en": "one eye half open while the other slowly closes with a small yawn"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "thinking",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "思考",
+     "想想"
+    ]
+   },
+   "about": {
+    "zh": "目光向上，手托下巴思考",
+    "en": "looks upward and rests a hand under the chin while thinking"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "smug",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "得意",
+     "嘚瑟"
+    ]
+   },
+   "about": {
+    "zh": "眯眼斜看",
+    "en": "a narrowed sidelong look"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "pout",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "嘟嘴",
+     "哼"
+    ]
+   },
+   "about": {
+    "zh": "嘟嘴扭头",
+    "en": "pouts and turns away"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "worried",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "担心",
+     "着急"
+    ]
+   },
+   "about": {
+    "zh": "冒冷汗",
+    "en": "a cold sweat"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "determined",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "认真",
+     "坚定"
+    ]
+   },
+   "about": {
+    "zh": "眼神压低,一脸认真",
+    "en": "a lowered gaze, a serious face"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "flustered",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "慌张",
+     "窘"
+    ]
+   },
+   "about": {
+    "zh": "满脸通红冒汗",
+    "en": "red all over and sweating"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "scared",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "害怕",
+     "吓到"
+    ]
+   },
+   "about": {
+    "zh": "眼睛瞪大,发抖",
+    "en": "eyes wide, shaking"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "excited",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "期待",
+     "星星眼"
+    ]
+   },
+   "about": {
+    "zh": "眼睛发亮",
+    "en": "eyes sparkling"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "cry",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "大哭",
+     "哭"
+    ]
+   },
+   "about": {
+    "zh": "闭眼大哭",
+    "en": "eyes shut, wailing"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "confused",
+   "kind": "expression",
+   "names": {
+    "zh": [
+     "疑惑",
+     "问号"
+    ]
+   },
+   "about": {
+    "zh": "一脸不解,头顶问号",
+    "en": "a puzzled face"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "stand",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "站起",
+     "站"
+    ]
+   },
+   "about": {
+    "zh": "站起来",
+    "en": "stands up"
+   },
+   "seconds": 1.2
+  },
+  {
+   "id": "jump",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "跳",
+     "跳起来"
+    ]
+   },
+   "about": {
+    "zh": "原地起跳",
+    "en": "jumps on the spot"
+   },
+   "seconds": 1.2
+  },
+  {
+   "id": "hop",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "小跳",
+     "蹦"
+    ]
+   },
+   "about": {
+    "zh": "小小蹦一下",
+    "en": "a small hop"
+   },
+   "seconds": 0.9
+  },
+  {
+   "id": "look",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "张望",
+     "看看"
+    ]
+   },
+   "about": {
+    "zh": "左右张望",
+    "en": "looks left and right"
+   },
+   "seconds": 2.7
+  },
+  {
+   "id": "turn",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "转身"
+    ]
+   },
+   "about": {
+    "zh": "转向另一边",
+    "en": "turns to face the other way"
+   },
+   "seconds": 0.4
+  },
+  {
+   "id": "nod",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "点头"
+    ]
+   },
+   "about": {
+    "zh": "低头两下",
+    "en": "dips the head twice"
+   },
+   "seconds": 0.8
+  },
+  {
+   "id": "shake",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "摇头"
+    ]
+   },
+   "about": {
+    "zh": "脸左右转",
+    "en": "turns the face left and right"
+   },
+   "seconds": 0.8
+  },
+  {
+   "id": "spin",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "转圈"
+    ]
+   },
+   "about": {
+    "zh": "原地转一圈",
+    "en": "spins around once"
+   },
+   "seconds": 0.8
+  },
+  {
+   "id": "sit",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "坐下",
+     "坐"
+    ]
+   },
+   "about": {
+    "zh": "坐下",
+    "en": "sits down"
+   },
+   "seconds": 0.8,
+   "lasting": true
+  },
+  {
+   "id": "sleep",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "睡觉",
+     "睡"
+    ]
+   },
+   "about": {
+    "zh": "趴在地上睡觉",
+    "en": "lies down and sleeps on the ground"
+   },
+   "seconds": 0.8,
+   "lasting": true
+  },
+  {
+   "id": "dizzy",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "晕",
+     "转晕"
+    ]
+   },
+   "about": {
+    "zh": "头晕眼花几秒",
+    "en": "dizzy for a few seconds"
+   },
+   "seconds": 3.2
+  },
+  {
+   "id": "walk",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "走走",
+     "散步"
+    ]
+   },
+   "about": {
+    "zh": "随便走一段",
+    "en": "wanders a little way"
+   },
+   "seconds": 12
+  },
+  {
+   "id": "run",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "跑",
+     "跑起来"
+    ]
+   },
+   "about": {
+    "zh": "跑到屏幕另一头",
+    "en": "runs to the other end of the screen"
+   },
+   "seconds": 12
+  },
+  {
+   "id": "wave",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "招手",
+     "打招呼"
+    ]
+   },
+   "about": {
+    "zh": "抬手挥一挥",
+    "en": "raises a hand and waves"
+   },
+   "seconds": 1.7
+  },
+  {
+   "id": "wind",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "起风",
+     "一阵风",
+     "起一阵风"
+    ]
+   },
+   "about": {
+    "zh": "头发、衣服和尾巴一起被风吹动",
+    "en": "hair, clothes and tail move together in a breeze"
+   },
+   "seconds": 1.8
+  },
+  {
+   "id": "bow",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "鞠躬"
+    ]
+   },
+   "about": {
+    "zh": "闭眼鞠一躬",
+    "en": "closes the eyes and bows"
+   },
+   "seconds": 1.7
+  },
+  {
+   "id": "shiver",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "发抖",
+     "哆嗦"
+    ]
+   },
+   "about": {
+    "zh": "缩着身子抖",
+    "en": "huddles up and shivers"
+   },
+   "seconds": 1.9
+  },
+  {
+   "id": "dance",
+   "kind": "motion",
+   "names": {
+    "zh": [
+     "跳舞",
+     "摇摆"
+    ]
+   },
+   "about": {
+    "zh": "踩着节拍摇摆",
+    "en": "sways to a beat"
+   },
+   "seconds": 3.4
+  }
+ ],
+ "parts": [
+  {
+   "id": "hair",
+   "name": {
+    "zh": "头发",
+    "en": "hair"
+   }
+  },
+  {
+   "id": "face",
+   "name": {
+    "zh": "脸",
+    "en": "face"
+   }
+  },
+  {
+   "id": "bow",
+   "name": {
+    "zh": "蝴蝶结",
+    "en": "ribbon"
+   }
+  },
+  {
+   "id": "skirt",
+   "name": {
+    "zh": "裙子",
+    "en": "skirt"
+   }
+  },
+  {
+   "id": "arm",
+   "name": {
+    "zh": "手",
+    "en": "arm"
+   }
+  },
+  {
+   "id": "leg",
+   "name": {
+    "zh": "腿",
+    "en": "leg"
+   }
+  }
+ ],
+ "sounds": {},
+ "can": {
+  "walk": true
+ },
+ "moves": [],
+ "needs": [],
+ "voice": {
+  "pitch": 1.18
+ },
+ "effects": {
+  "reach": 0.2
+ },
+ "intrinsicScale": 1
+}

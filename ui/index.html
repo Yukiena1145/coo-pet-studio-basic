@@ -1,0 +1,1829 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形象工坊 __STUDIO_VERSION__</title>
+<style>
+:root{
+  --bg:#f4f7fc; --card:#ffffff; --card2:#f8fafd; --line:#e3eaf4; --line2:#d3deec;
+  --txt:#1e293b; --dim:#64748b; --dim2:#94a3b8;
+  --blue:#3b82f6; --blue2:#2563eb; --blue-dim:#eff6ff;
+  --ok:#10b981; --warn:#f59e0b; --bad:#ef4444;
+  --shadow:0 1px 3px rgba(30,58,95,.06),0 4px 16px rgba(30,58,95,.05);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);
+  font:14px/1.6 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+
+header{position:fixed;top:0;left:0;right:0;height:58px;z-index:40;background:rgba(255,255,255,.92);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;
+  gap:12px;padding:0 20px;box-shadow:0 1px 2px rgba(30,58,95,.04)}
+header h1{font-size:15px;margin:0;font-weight:650;color:var(--blue2);letter-spacing:.2px}
+.pill{font-size:12px;padding:3px 11px;border-radius:99px;background:var(--card2);
+  color:var(--dim);border:1px solid var(--line)}
+.badge{font-size:11.5px;padding:3px 10px;border-radius:99px;border:1px solid transparent}
+.b-ok{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.b-idle{background:var(--card2);color:var(--dim);border-color:var(--line)}
+.b-warn{background:#fffbeb;color:#b45309;border-color:#fde68a}
+
+.progress{position:fixed;top:58px;left:0;right:0;height:3px;background:#e8eef7;z-index:39}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#60a5fa,#3b82f6);
+  width:0;transition:width .45s ease}
+
+nav{position:fixed;top:61px;left:0;bottom:0;width:196px;background:var(--card);
+  border-right:1px solid var(--line);padding:16px 11px;overflow-y:auto;z-index:35}
+nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;color:var(--dim);
+  text-decoration:none;cursor:pointer;font-size:13px;margin-bottom:3px;transition:.14s;
+  border:1px solid transparent}
+nav a:hover{background:var(--card2);color:var(--txt)}
+nav a.on{background:var(--blue-dim);color:var(--blue2);border-color:#dbeafe;font-weight:600}
+nav .num{width:23px;height:23px;border-radius:50%;background:#eef2f8;display:grid;place-items:center;
+  font-size:11.5px;flex:none;color:var(--dim);font-weight:600;transition:.2s}
+nav a.on .num{background:var(--blue);color:#fff}
+nav a.done .num{background:var(--ok);color:#fff}
+nav a.done.on .num{background:var(--ok);color:#fff}
+nav .sep{margin:14px 4px 8px;font-size:10.5px;color:var(--dim2);letter-spacing:1.2px;font-weight:600}
+
+main{margin-left:196px;margin-top:61px;min-height:calc(100vh - 61px);padding:22px 24px 80px;
+  display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:20px;max-width:1600px}
+@media(max-width:1250px){main{grid-template-columns:minmax(0,1fr)} nav{width:62px} nav a span.txt{display:none} main{margin-left:62px}}
+.page{display:none;animation:fade .2s ease}
+.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;
+  box-shadow:var(--shadow)}
+.card h2{font-size:15.5px;margin:0 0 5px;font-weight:650}
+.card .sub{font-size:12.5px;color:var(--dim);margin-bottom:18px;line-height:1.65}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+label{display:block;font-size:12px;color:var(--dim);margin:12px 0 5px;font-weight:500}
+input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line2);color:var(--txt);
+  border-radius:9px;padding:9px 11px;font:13px/1.45 inherit;transition:.15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(59,130,246,.12);background:#fff}
+textarea{resize:vertical;min-height:76px;line-height:1.65}
+button{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 17px;
+  font:600 13px/1 inherit;cursor:pointer;white-space:nowrap;transition:.15s;
+  box-shadow:0 1px 2px rgba(37,99,235,.2)}
+button:hover:not(:disabled){background:var(--blue2);box-shadow:0 2px 8px rgba(37,99,235,.28)}
+button.ghost{background:var(--card);color:var(--txt);border:1px solid var(--line2);box-shadow:none}
+button.ghost:hover:not(:disabled){background:var(--blue-dim);border-color:#bfdbfe;color:var(--blue2)}
+button.sm{padding:5px 11px;font-size:12px;border-radius:7px}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btns{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.hint{font-size:12px;color:var(--dim2)}
+.drop{border:1.5px dashed var(--line2);border-radius:12px;padding:34px;text-align:center;
+  color:var(--dim);cursor:pointer;transition:.16s;background:var(--card2)}
+.drop:hover,.drop.over{border-color:var(--blue);color:var(--blue2);background:var(--blue-dim)}
+
+/* 任务进度 */
+.job{display:none;margin-top:16px;background:var(--blue-dim);border:1px solid #dbeafe;
+  border-radius:11px;padding:13px 15px}
+.job.on{display:block}
+.job.err{background:#fef2f2;border-color:#fecaca}
+.job.ok{background:#ecfdf5;border-color:#a7f3d0}
+.job-h{display:flex;align-items:center;gap:10px;font-size:12.5px;margin-bottom:9px}
+.job-h b{font-weight:650}
+.job-h .t{color:var(--dim);font-variant-numeric:tabular-nums}
+.job .track{height:8px;background:#dbeafe;border-radius:99px;overflow:hidden}
+.job .track i{display:block;height:100%;background:linear-gradient(90deg,#60a5fa,#2563eb);
+  width:0;border-radius:99px;transition:width .4s ease}
+.job.ok .track{background:#d1fae5} .job.ok .track i{background:var(--ok)}
+.job.err .track{background:#fee2e2} .job.err .track i{background:var(--bad)}
+.job .msg{font-size:12px;color:var(--dim);margin-top:8px;min-height:17px}
+.job .trace{font-size:11px;color:var(--dim2);margin-top:6px;font-family:ui-monospace,Consolas,monospace}
+
+/* 部件工作台 */
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin-top:16px}
+.part{background:var(--card);border:1.5px solid var(--line);border-radius:11px;overflow:hidden;
+  display:flex;flex-direction:column;transition:.15s;box-shadow:0 1px 2px rgba(30,58,95,.04)}
+.part:hover{border-color:#bfdbfe;transform:translateY(-2px);box-shadow:0 4px 14px rgba(30,58,95,.1)}
+.part.hidden{opacity:.4}
+.part.changed{border-color:#fcd34d;background:#fffdf5}
+.part img{display:block;width:100%;height:116px;object-fit:contain;cursor:zoom-in;
+  background:repeating-conic-gradient(#f1f5f9 0 25%,#e2e8f0 0 50%) 0 0/14px 14px}
+.part .nm{font-size:12.5px;padding:7px 9px 2px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-weight:500}
+.part .meta{font-size:10.5px;color:var(--dim2);padding:0 9px 7px;font-variant-numeric:tabular-nums}
+.part .ops{display:flex;gap:4px;padding:0 7px 8px;flex-wrap:wrap}
+.part .ops button{padding:4px 8px;font-size:11px;border-radius:6px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:12px;margin-top:14px}
+.tile{background:#fff;border:2px solid var(--line);border-radius:11px;overflow:hidden;
+  cursor:zoom-in;transition:.15s}
+.tile:hover{border-color:#bfdbfe;transform:translateY(-2px);box-shadow:0 4px 14px rgba(30,58,95,.1)}
+.tile.sel{border-color:var(--ok);box-shadow:0 0 0 3px rgba(16,185,129,.16)}
+.tile img{display:block;width:100%;height:102px;object-fit:contain;
+  background:repeating-conic-gradient(#f1f5f9 0 25%,#e2e8f0 0 50%) 0 0/16px 16px}
+.tile span{display:block;font-size:11px;background:var(--card2);color:var(--dim);padding:4px 7px;
+  text-align:center;border-top:1px solid var(--line)}
+
+.chk{display:flex;flex-wrap:wrap;gap:9px;margin-top:11px}
+.chk label{display:flex;align-items:center;gap:7px;margin:0;background:var(--card2);
+  border:1px solid var(--line2);border-radius:99px;padding:6px 13px;cursor:pointer;
+  font-size:12.5px;color:var(--txt);transition:.14s}
+.chk label:hover{border-color:#bfdbfe;background:var(--blue-dim)}
+.chk label:has(input:checked){background:var(--blue-dim);border-color:var(--blue);color:var(--blue2);font-weight:600}
+.chk input{width:auto;margin:0;accent-color:var(--blue)}
+
+aside{position:sticky;top:80px;align-self:start}
+#preview{width:100%;border-radius:11px;background:#fff;display:none;margin-top:11px;
+  border:1px solid var(--line);cursor:zoom-in}
+#log{background:#f8fafd;border:1px solid var(--line);border-radius:10px;padding:11px;height:250px;
+  overflow:auto;font:11.5px/1.6 ui-monospace,Consolas,monospace;color:#526175;white-space:pre-wrap;
+  word-break:break-all}
+
+/* 大图：可缩放可拖动 */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.9);display:none;z-index:99;
+  overflow:hidden;cursor:grab}
+.modal.on{display:block}
+.modal.grabbing{cursor:grabbing}
+.modal .stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;padding:24px 24px 72px}
+.modal img{max-width:none;max-height:none;border-radius:10px;transform-origin:center;
+  background:repeating-conic-gradient(#f1f5f9 0 25%,#e2e8f0 0 50%) 0 0/20px 20px;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);transition:transform .05s linear}
+.modal .bar{position:absolute;bottom:0;left:0;right:0;padding:13px 20px;background:rgba(15,23,42,.85);
+  color:#e2e8f0;display:flex;align-items:center;gap:14px;font-size:13px;
+  backdrop-filter:blur(8px);border-top:1px solid rgba(255,255,255,.1)}
+.modal .bar .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal .bar button{background:rgba(255,255,255,.14);color:#fff;box-shadow:none;padding:6px 13px;
+  font-size:12.5px}
+.modal .bar button:hover:not(:disabled){background:rgba(255,255,255,.26)}
+.modal .bar .zoom{font-variant-numeric:tabular-nums;min-width:56px;text-align:center;color:#94a3b8}
+.navbtns{display:flex;justify-content:space-between;margin-top:26px;padding-top:18px;
+  border-top:1px solid var(--line)}
+ 
+:root{--blue:#31645a;--blue2:#22463e;--card2:#f5f8f7;--blue-dim:#ecf6f1;--ok:#0b9669;--bg:#f2f5f4;--txt:#203333;--line:#dae5e1}
+.progress i{background:#529885}
+.card{box-shadow:0 4px 16px #213a3010;border-radius:16px;padding:24px}
+.card h2{font-size:19px;letter-spacing:.4px}
+.card .sub{font-size:14px;margin:6px 0 18px}
+h3{margin:22px 0 8px;font-size:15px}
+.card .hint,.hint{white-space:pre-wrap;overflow-wrap:anywhere}
+.btns{flex-wrap:wrap;gap:8px}
+input[type=checkbox]{width:auto;accent-color:#167c59}
+#cands{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(192px,1fr))}
+.candidate{padding:10px;border:2px solid var(--line);border-radius:15px;min-width:0;position:relative;cursor:pointer}
+.candidate.sel{border:3px solid #0a9764;padding:9px;background:#ecfff4;box-shadow:0 0 0 3px #0a976424}
+.candidate.sel:before{content:'✓ 已选中';position:absolute;top:16px;right:14px;background:#078659;color:white;border-radius:20px;padding:4px 11px;font-weight:600}
+.candidate:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.candidate:not(.sel):after{content:'点击整张卡片选择';position:absolute;left:16px;top:16px;background:rgba(32,54,50,.82);color:#fff;border-radius:20px;padding:4px 10px;font-size:11px;opacity:0;transition:opacity .15s}
+.candidate:not(.sel):hover:after,.candidate:not(.sel):focus-visible:after{opacity:1}
+.candidate img{width:100%;height:210px;object-fit:contain;background:#fff;border-radius:8px}
+.candidate b{display:block;margin-top:6px}
+.candidate .hint{font-size:12px}
+#stage{height:328px;position:relative;isolation:isolate;background:var(--workspace-bg-color,#e5f1ef);border-radius:12px;overflow:hidden;touch-action:none}
+#stage:before{content:"";position:absolute;inset:0;z-index:0;background-image:var(--workspace-bg-image,none);background-size:cover;background-position:center;filter:contrast(var(--workspace-contrast,100%)) brightness(var(--workspace-brightness,100%)) blur(var(--workspace-blur,0px));transform:scale(1.03);opacity:var(--workspace-bg-opacity,1)}
+#stage svg.kit{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#stage .shadow{fill:#304938;opacity:.16}
+#overlay{position:absolute;inset:0;pointer-events:none;z-index:4;width:100%;height:100%}
+#ref,#stand{width:100%;height:242px;object-fit:contain;cursor:zoom-in;border:1px solid var(--line);border-radius:10px}
+#toolbox{margin:18px 0;padding:14px;border-radius:12px;background:#f5f8f6}
+#board{width:100%;max-width:670px;display:block;aspect-ratio:1;touch-action:none;background:#e5ebe9;cursor:crosshair}
+#sideImages img{width:46%;height:145px;object-fit:contain}
+#partGrid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+.part .ops{flex-wrap:wrap}
+#liveBtns{max-height:175px;overflow:auto}
+#liveBtns button{padding:5px 9px}
+#liveBtns button.on{background:#31645a;color:white}
+#messages{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:250;max-width:84vw;padding:12px 22px;border-radius:12px;background:#203632;color:white;white-space:pre-wrap}
+#messages:empty{display:none}
+#exprGrid{display:block}
+.exprrow{padding:10px 0;border-bottom:1px solid var(--line)}
+.exprrow img{max-width:80px;height:62px;object-fit:contain;background:#edf1f4;border-radius:7px;margin:6px 4px;cursor:zoom-in}
+.workshop-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0 18px}
+.workshop-switcher{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.nav-workshops{display:grid;grid-template-columns:1fr;gap:5px;margin:0 0 12px}
+.nav-workshops button{width:100%;text-align:left;font-size:12px;padding:8px 10px}
+.nav-workshops button.active{background:var(--blue-dim);border-color:#82b8a7;color:var(--blue2);font-weight:600}
+.workshop-switcher button{padding:8px 10px;font-size:12px;background:#fff;color:var(--txt);border:1px solid var(--line2);box-shadow:none}
+.workshop-switcher button:hover{background:var(--blue-dim);color:var(--blue2);border-color:#9bc8b8}
+.workshop-section{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:16px;background:#fbfdfc}
+.workshop-section>h3{margin-top:0}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.settings-grid label{margin:5px 0}
+.settings-grid input[type=color]{height:36px;padding:3px}
+.range-row{display:grid;grid-template-columns:62px 1fr 42px;align-items:center;gap:6px;font-size:11px;color:var(--dim)}
+.range-row input{padding:0;background:transparent;border:0;box-shadow:none}
+.reference-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}
+.reference-card{border:1px solid var(--line2);border-radius:9px;padding:6px;background:#fff}
+.reference-card img{display:block;width:100%;height:86px;object-fit:contain;background:#f4f7f6;border-radius:6px}
+.reference-card label{display:flex;align-items:center;gap:4px;margin:5px 0 0;font-size:11px}
+.reference-card button{width:100%;margin-top:5px;padding:4px 6px;font-size:11px}
+.step-strip{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.step-strip button{padding:4px 9px;border:1px solid var(--line2);border-radius:99px;font-size:11px;color:var(--dim);background:#fff;box-shadow:none}
+.step-strip button.on{background:var(--blue-dim);border-color:#82b8a7;color:var(--blue2);font-weight:600}
+.workshop-card{display:block;text-align:left;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:13px 15px;color:var(--txt);box-shadow:none}
+.workshop-card:hover:not(:disabled){background:var(--blue-dim);border-color:#9bc8b8;color:var(--blue2)}
+.workshop-card.active{background:var(--blue-dim);border-color:#82b8a7;box-shadow:0 0 0 2px #82b8a733}
+.workshop-card b{display:block;font-size:14px;margin-bottom:3px}
+.workshop-card span{display:block;font-size:12px;color:var(--dim);font-weight:400;line-height:1.55}
+.explain-box{background:#f5f8f6;border:1px solid #d6e5df;border-radius:11px;padding:11px 13px;margin:10px 0;color:var(--dim);font-size:12.5px;line-height:1.65}
+.advanced-options{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfdfc}
+.advanced-options>summary,.guide-page details>summary{cursor:pointer;color:var(--blue2);font-weight:600}
+.guide-grid{display:block}
+.guide-grid .workshop-section{min-width:0}
+#page-8 .doc-section{display:none!important}
+#page-8 .doc-section.active{display:block!important}
+#nav .doc-link{margin-left:7px;padding-top:8px;padding-bottom:8px}
+#nav .doc-link .num{width:23px;height:23px;border-radius:7px}
+.guide-grid p{margin:7px 0;line-height:1.7}
+.guide-grid ol{padding-left:22px;margin:6px 0}
+.guide-grid li{padding:2px 0}
+.guide-grid details{padding:7px 0;border-top:1px solid var(--line)}
+.guide-grid details p{padding-left:4px}
+.guide-credit{margin-top:18px;padding:13px;border-top:1px solid var(--line);color:var(--dim);font-size:12px;text-align:center}
+.pose-tools{border-top:1px solid var(--line);margin-top:18px;padding-top:4px}
+#warning{font-size:12px;line-height:1.7;color:#9c5415}
+#controls{margin-top:10px}
+#controls label{font-size:12px;margin:3px 8px 2px 0;display:inline-flex;align-items:center;gap:4px}
+#history{max-width:158px}
+aside>.card:first-child{position:sticky;top:78px;z-index:2;padding:17px}
+aside #log{height:130px}
+#charLock{min-height:200px}
+@media(min-width:1000px) and (max-width:1250px){main{grid-template-columns:minmax(0,1fr) 325px}}
+@media(max-width:999px){aside>.card:first-child{position:static}main{padding:15px}#apiState,#pidPill,#btnSaveCfg{display:none}}
+@media(max-width:660px){header{padding:0 8px;gap:5px}#engineState,header h1{display:none}#projectList{min-width:90px!important;max-width:115px}#history{max-width:100px}.row,.row3{grid-template-columns:1fr}.card{padding:14px}main{margin-left:42px}nav{width:44px;padding:8px 2px}nav a{padding:10px 4px}nav .sep{display:none}}
+
+/* 开源基础版：隐藏专业、服饰和特色动作入口 */
+#page-7, #extraActionSection, .step-strip button[data-target="#extraActionSection"] { display: none !important; }
+</style>
+<link rel="stylesheet" href="/review.css?v=__STUDIO_VERSION__">
+<link rel="stylesheet" href="/library.css?v=__STUDIO_VERSION__">
+</head>
+<body class="at-home">
+
+<div id="shelf"></div>
+<dialog id="picker"></dialog>
+<div id="messages" role="status"></div><header>
+  <button class="ghost sm" id="goShelf">← 工程库</button><h1>形象工坊 __STUDIO_VERSION__</h1>
+  <button class="ghost sm" id="switchMode">切换模式</button><button class="ghost sm" id="returnQuick">返回自动制作</button><button class="ghost sm" id="diag" title="只导出检查与任务状态">导出诊断</button><button class="ghost sm" id="diagImages" title="包含母版、拆层、站姿和已有的整图姿势">附图诊断</button>
+  <span class="pill" id="pidPill">未开始</span>
+  <span class="badge b-idle" id="apiState">模型未配置</span>
+  <span class="badge b-idle" id="engineState" title="本地拆层引擎（ComfyUI）。可以现在就启动，不用等拆层那一步">引擎未启动</span>
+  <button class="ghost sm" id="btnEngineTop">启动引擎</button>
+  <span style="flex:1"></span>
+  <select id="history" title="恢复旧版"><option>版本记录</option></select><select id="projectList" style="width:auto;min-width:175px"><option value="">打开已有项目…</option></select>
+  <button class="ghost sm" id="btnSaveCfg">保存配置</button>
+</header>
+<div class="progress"><i id="totalBar"></i></div>
+
+<nav id="nav"></nav>
+
+<main>
+<section>
+  <div class="page" id="page-9"></div>
+  <!-- 0 -->
+  <div class="page" id="page-0">
+    <div class="card">
+      <h2>连接模型</h2>
+      <div class="sub">三类模型各配各的，可以指向不同服务。填好地址和密钥 → 点「拉列表」选模型 → 保存。</div>
+      <div id="provBox"></div>
+      <div class="row" style="margin-top:12px"><label>梯子/代理地址（可选）<input id="proxyUrl" placeholder="例如 http://127.0.0.1:7890"></label><div class="hint" style="align-self:end">中转站必须经过梯子时填写本机 HTTP 代理端口。留空自动选择线路。生图、看图和对话都会检查各自的服务地址。</div></div>
+      <div class="btns"><button class="ghost" id="routeCheck">检查生图线路</button><button class="ghost" id="editCheck">测试参考图编辑</button></div>
+      <div class="hint" role="status" id="proxyHint" style="margin-top:4px"></div>
+      <div class="btns">
+        <button id="btnSaveCfg2">保存全部配置</button><button class="ghost" id="autoImageModel">自动选择生图模型</button><button class="ghost" id="same">共用生图地址和新密钥</button><button class="ghost" id="test">测试三类模型</button>
+        <span class="hint" id="cfgMsg"></span>
+      </div>
+      
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <div class="page on" id="page-1">
+    <div class="card">
+      <h2>放入角色立绘</h2>
+      <div class="sub">尽量使用包含头饰与鞋子的全身立绘。看不到的细节可在下方补充。</div>
+      <div class="drop" id="drop" tabindex="0" role="button"><strong>选择角色立绘</strong><span>也可以拖入图片，建议保留头饰和鞋子</span></div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <div id="srcWrap" style="display:none;margin-top:14px">
+        <img id="srcImg" style="max-height:200px;border-radius:10px;background:#fff;cursor:zoom-in;
+          border:1px solid var(--line)">
+      </div>
+      <div class="btns" id="sourceTools" hidden><button class="ghost sm" id="seeOriginal">查看上传原图</button><button class="ghost sm" id="toggleBlack">检测黑底</button><span id="keyHint" class="hint"></span></div>
+      <label>默认要求 · 可编辑</label>
+      <textarea id="requirement" placeholder="例如：想要微微侧身、表情更可爱、保留黑蝴蝶结和双马尾"></textarea>
+      <div class="navbtns"><button class="ghost" data-go="0">模型设置</button>
+        <button class="ghost" data-go="2">下一步：写提示词 →</button></div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="page" id="page-2">
+    <div class="card">
+      <h2>看图写提示词<span style="flex:1"></span><button class="ghost sm redo" data-redo="2" title="重新跑这一步">↻ 重做</button></h2>
+      <div class="sub">角色参考图只用于认外观。AI 会把固定外形和临时姿势、手持物分开记录。母版一律空手自然站立，图片里的动作线索可以转到表情工坊做成特色动作。</div>
+      <div class="btns" style="margin-top:2px">
+        <button id="btnPolish">用模型读图</button>
+        <span class="hint">没配视觉模型就自己填下面的框</span>
+      </div>
+      <div class="job" id="job-polish">
+        <div class="job-h"><b>读图中</b><span class="t" data-t>0.0s</span><span style="flex:1"></span>
+          <span class="hint" data-pct>0%</span></div>
+        <div class="track"><i data-bar></i></div>
+        <div class="msg" data-msg></div><div class="trace" data-trace></div>
+      </div>
+      <label>角色特征清单</label>
+      <textarea id="charLock" placeholder="粉色双马尾、黑色蝴蝶结带金星、白衬衫、淡紫领结、金铃铛、粉裙白褶边、黑过膝袜、暗红玛丽珍"></textarea>
+      <label>补充母版要求 · 只写角色外观，不要写动作或手持物</label>
+      <textarea id="masterPrompt" placeholder="留空的话，工具会用内置模板。母版固定为微侧15度、双脚分开、双手空着垂在身侧。" style="min-height:100px"></textarea>
+      <textarea id="habitPrompt" hidden aria-hidden="true"></textarea>
+      <div class="navbtns"><button class="ghost" data-go="1">← 上一步</button>
+        <button class="ghost" data-go="3">下一步：生成母版 →</button></div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="page" id="page-3">
+    <div class="card">
+      <h2>生成母版 <span class="pill">可跳过</span><span style="flex:1"></span><button class="ghost sm redo" data-redo="3" title="重新跑这一步">↻ 重做</button></h2>
+      <div class="sub">母版会放下手持物，恢复被遮住的衣襟和袖口。请对照原图检查刘海、发饰、袖口和裙边。已有空手立绘可直接使用。</div>
+      <label>空手站姿的比例<select id="proportion"><option value="chibi">两头身 Q 版 · 保留服装细节</option><option value="source">沿用原图比例 · 保留长裙和原有画风</option></select></label>
+      <div class="btns"><button class="ghost sm" id="compareOriginal">放大查看参考立绘</button></div>
+
+      <label>外观补充参考（可选）</label>
+      <div class="sub" style="margin-bottom:8px">所有参考图只提取角色外观，姿势、倾斜、手势和手持动作都会忽略。母版统一竖直站立，双腿伸直平行，双脚同时落地并朝向画面右侧；身体轻微向右转约 15 度。</div>
+      <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
+        <div class="drop" id="poseDrop" style="flex:1;min-width:200px;padding:18px">
+          点这里传外观补充图<br><span class="hint">补充服饰、发饰或配色细节。母版会忽略图中姿势、表情和手持动作。</span>
+        </div>
+        <input type="file" id="poseFile" accept="image/*" hidden>
+        <div id="poseWrap" style="display:none">
+          <img id="poseImg" style="height:110px;border-radius:9px;background:#fff;border:1px solid var(--line);cursor:zoom-in">
+          <div style="margin-top:5px"><button class="ghost sm" id="poseClear">移除</button></div>
+        </div>
+      </div>
+
+      <div class="row3" style="margin-top:14px">
+        <div><label>候选张数</label><input id="candCount" type="number" min="1" max="8" value="3"></div>
+        <div><label>尺寸</label><input id="genSize" value="1024x1536"></div>
+        <div><label>　</label><button class="ghost" id="btnMaster" style="width:100%">生成候选</button></div>
+      </div>
+      <div class="row3"><label>同时生成<input id="workers" type="number" min="1" max="3" value="1"></label><label>线路检查重试次数<input id="retry" type="number" min="0" max="2" value="1"></label><label>单次等待上限（秒）<input id="timeout" type="number" min="20" value="300"></label></div>
+      <div class="btns"><button class="ghost sm" id="original">已有空手立绘，选用原图</button><button class="ghost sm" id="cancelMaster">停止剩余任务</button></div>
+      <div class="hint"><button id="editImageProvider" class="ghost sm">生图设置与线路检查</button> 点击整张卡片选中，生成新候选会保留已有图片。已提交的请求仍可能计费。</div>
+      <div class="job" id="job-master">
+        <div class="job-h"><b>生成中</b><span class="t" data-t>0.0s</span><span style="flex:1"></span>
+          <span class="hint" data-pct>0%</span></div>
+        <div class="track"><i data-bar></i></div>
+        <div class="msg" data-msg></div><div class="trace" data-trace></div>
+      </div>
+      <div class="grid" id="cands"></div>
+      <div class="hint" id="candHint" style="margin-top:10px"></div>
+      <div class="navbtns"><button class="ghost" data-go="2">← 上一步</button>
+        <button class="ghost" data-go="4">下一步：拆层 →</button></div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="page" id="page-4">
+    <div class="card">
+      <h2>拆层 · 部件工作台<span style="flex:1"></span><button class="ghost sm redo" data-redo="4" title="重新跑这一步">↻ 重做</button></h2>
+      <div class="sub">先对照母版检查外观，再试走路、挥手和说话。点击图片可放大检查边缘。</div>
+      <div id="partsReview" class="review" aria-live="polite" hidden></div>
+      <details id="splitPanel" open><summary>拆层设置与重算</summary>
+      <div id="splitAdvice" class="explain-box" hidden></div>
+      <div class="explain-box"><b>先选档位就够了。</b>推荐「平衡」开始。想更细时再升到「精细」，通常比打开补画更有效。常见问题和参数解释在左侧「文档」目录。</div>
+      <label>拆层档位<select id="preset"><option value="">自定义当前参数</option><option value="512,8,256,false">快速预览</option><option value="640,12,256,false">平衡 · 推荐</option><option value="768,16,256,false">细节优先 · 768 像素</option><option value="768,16,384,false">标准 · 细节更多</option><option value="1024,22,-1,false">精细 · 最慢</option></select></label>
+      <details class="advanced-options"><summary>高级画质参数</summary><div class="explain-box">一般先调分辨率，再考虑步数。深度分辨率主要影响前后层次和立体感。补画只会填补拆层留下的空洞，容易显著变慢；画面没有明显透明洞就保持关闭。</div>
+      <div class="row"><label>深度分辨率<input id="depth" type="number" value="384"></label><div class="row3">
+        <div><label>分辨率</label><input id="spRes" type="number" value="640" step="64"></div>
+        <div><label>步数</label><input id="spSteps" type="number" value="12"></div>
+        <div><label>补画</label><select id="spLama">
+          <option value="false">关（快，推荐）</option><option value="true">开（非常慢，可能慢一倍以上）</option></select></div>
+      </div></div></details>
+      <div class="btns">
+        <button id="btnSplit">开始拆层</button><button id="cancelSplit" class="ghost sm">停止等待</button>
+        <button class="ghost sm" id="forceSplit">强制重算</button>
+        <button class="ghost sm" id="btnResetParts">还原改动</button>
+        <button class="ghost sm" id="btnRedoSplit" style="color:#b91c1c;border-color:#fecaca">重置图层</button>
+      </div>
+      <div class="hint" style="margin-top:6px">「重置图层」将旧图层和表情存入版本记录，保留母版和已有包。要跳过缓存请用「强制重算」。引擎连续 30 分钟无进度或总耗时 60 分钟会停止本地等待，旧图层和已完成的缓存会保留。</div>
+      <div class="job" id="job-split">
+        <div class="job-h"><b>拆层中</b><span class="t" data-t>0.0s</span><span style="flex:1"></span>
+          <span class="hint" data-pct>0%</span></div>
+        <div class="track"><i data-bar></i></div>
+        <div class="msg" data-msg></div><div class="trace" data-trace></div>
+      </div>
+      </details>
+      <div id="toolbox" hidden>
+      <div class="btns"><button id="recoverDetail" class="ghost sm">从母版恢复细节</button><span class="hint">本地处理，不调用生图。可从版本记录还原。</span></div>
+      <div class="explain-box" id="detailReport" hidden></div>
+      <div class="comparison">
+        <figure><figcaption>选定母版</figcaption><img id="ref" alt="选定母版"></figure>
+        <figure><figcaption>原始拆层叠图</figcaption><img id="beforeRig" alt="拆层叠图" hidden><span id="beforeHint">合成后对照</span></figure>
+        <figure><figcaption>骨骼站姿</figcaption><img id="stand" alt="骨骼站姿" hidden><span id="standHint">合成后对照</span></figure>
+      </div>
+      <div class="btns"><button id="compose">检查并合成预览</button><button id="gotoLive" class="ghost">测试动作</button></div>
+      <details id="notes"><summary>处理说明与备用动作</summary><div class="hint" id="warning"></div></details>
+      <details class="advanced-options"><summary>手臂前后位置（看不出胳膊被衣服挡住时再调）</summary>
+      <div class="explain-box">「画面左/右」指你看着图片时的左右。「在前」表示这只胳膊压在衣服上面，「在后」表示衣服遮住一部分胳膊。先用自动判断；预览里胳膊穿进衣服或被错误遮住，再手动换选项。这个设置不会改变挥手方向。</div>
+      <div class="btns"><select id="armOrder" style="width:auto;flex:1">
+        <option value="auto">自动 · 对照母版</option><option value="left">画面左臂在前</option>
+        <option value="right">画面右臂在前</option><option value="both">双臂都在衣服前</option>
+      </select><button id="applyArms">应用并预览</button><button id="tryWave" class="ghost">试挥手</button></div>
+      <div class="hint" id="armHint" aria-live="polite"></div></details>
+      <h3 id="legSources">双腿与鞋子</h3><div id="legSource" class="hint"></div><div id="sideImages"></div>
+      <div class="btns"><button id="tryWalk" class="ghost">试走路</button><button id="tryRun" class="ghost">试跑步</button></div>
+      <details class="advanced-options" id="motionTools"><summary>表情、步幅与微风</summary>
+      <p class="hint" id="motionSummary">自动按当前裙摆到脚底的距离选择步态。</p>
+      <div class="row3"><label>下装类型<select id="motionLength"><option value="auto">自动判断</option><option value="long">长裙</option><option value="short">短裙</option><option value="free">其他下装</option></select></label>
+      <label>步幅 %<input type="number" id="motionStride" min="55" max="125" value="100"></label>
+      <label>风力 %<input type="number" id="motionWind" min="0" max="160" value="100"></label></div>
+      <div class="row"><label>表情动作幅度 %<input id="motionActing" type="number" min="0" max="150" value="100"></label>
+      <label>跟步晃动 %<input id="motionFollow" type="number" min="0" max="150" value="100"></label></div>
+      <div class="row"><label>嘴型大小 %<input type="number" min="55" max="150" value="100" id="motionLip"></label>
+      <label>腮红浓度 %<input type="number" min="0" max="150" value="100" id="motionBlush"></label>
+      <label>鼻子<select id="motionNose"><option value="auto">自动</option><option value="off">隐藏</option><option value="dot">淡点</option><option value="original">保留原层</option></select></label></div>
+      <label><input type="checkbox" id="motionTransitions" checked> 屈膝与趴睡过渡</label>
+      <label><input type="checkbox" id="motionPoseEyes" checked> 坐姿眨眼与漩涡转动</label>
+      <p class="hint" id="poseEyesHint"></p>
+      <div class="btns"><label><input type="checkbox" id="motionBreeze" checked> 随机微风</label><button id="applyMotion">应用并试走</button></div></details>
+      <label for="legSide">腿鞋来源</label>
+      <select id="legSide"><option value="match">自动匹配双腿与鞋袜</option><option value="auto">自动选一侧复制</option><option value="0">用画面左腿</option><option value="1">用画面右腿</option><option value="custom">用我手绘的单腿</option></select>
+      <details class="advanced-options"><summary>微调双腿的位置和长度</summary><div class="row"><label>两腿间距<input type="number" id="legGap" value="0"></label><label>腿长比例<input type="number" id="legScale" step=".02" min=".65" max="1.35" value="1"></label>
+      <label>整体左右位置<input type="number" id="legX" value="0"></label><label>整体上下位置<input type="number" id="legY" value="0"></label></div></details>
+      <div class="explain-box">自动模式优先保留两侧鞋袜和花纹。只拆清一侧时会连鞋复制，不镜像。鞋子与脚踝错位时，可手绘一条完整的腿和鞋。</div>
+      <div class="btns"><button id="applyLeg">应用腿鞋设置</button><button id="openLeg" class="ghost">手绘一条腿</button></div>
+      <details id="maskDetails"><summary style="cursor:pointer;margin-top:20px;font-weight:bold">从母版提取躯干、鞋子或其他部件</summary>
+      <div class="row"><label>提取什么<select id="newPart"><option value="headwear">头饰</option><option value="front hair">前发 / 刘海</option><option value="back hair">后发</option><option value="mouth">嘴巴</option><option value="topwear">上衣 / 躯干</option><option value="singleleg">一条腿和鞋</option><option value="tail">尾巴</option><option value="wings">翅膀</option><option value="eyewear">眼镜</option><option value="earwear">耳饰</option><option value="neckwear">颈饰</option><option value="animalears">兽耳</option><option value="antenna">呆毛</option><option value="cape">披风</option><option value="objects">其他物件</option></select></label>
+      <label>原图上重叠的部分从哪层擦掉<select id="eraseFrom"></select></label></div>
+      <div class="hint">例如把蝴蝶结从头发里分出来，可在这里指定头发层。工坊会只擦掉选区覆盖到的那一小块，避免重复画出黑边。不需要擦除时选「不擦除」。</div>
+      <div class="btns"><select id="pen" style="width:auto"><option value="rect">框选</option><option value="add">涂抹保留</option><option value="erase">橡皮擦</option><option value="pivot">点选尾巴根部</option></select><input type="range" style="width:110px" id="brush" min="2" max="90" value="16"><button class="ghost sm" id="clearMask">清空</button></div>
+      <canvas id="board"></canvas>
+      <label><input type="checkbox" id="removeWhite" checked> 忽略白色像素（白色饰品请关闭）</label>
+      <div class="btns"><button id="extract">保存选区并合成</button></div></details>
+      </div>
+      <details id="quarantine" hidden><summary id="qCount"></summary><div class="btns" id="qParts"></div></details>
+      <div class="parts" id="partGrid"></div>
+      <div class="hint" id="partHint" style="margin-top:12px"></div>
+      <div class="navbtns"><button class="ghost" data-go="3">← 上一步</button>
+        <button class="ghost" data-go="6">完成形象工坊，去导出 →</button></div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="page" id="page-5">
+    <div class="card">
+      <h2>表情工坊<span style="flex:1"></span><button class="ghost sm redo" data-redo="5" title="重新跑这一步">↻ 重做</button></h2>
+      <div class="sub">普通表情优先沿用角色原有眼睛，用眉形、嘴型、眨眼和小幅动作表达，稳定且不容易变脸。AI 可选精修眉嘴，整图动作单独生成。</div>
+      <div class="step-strip" data-stepper="expression"><button class="on" data-target="#exprList">1 基础表情</button><button data-target="#extraActionSection">2 特色动作</button><button data-target="#poseCalibration">3 姿势校准</button><button data-target="#expressionFinish">4 测试与完成</button></div>
+      <div class="explain-box">表情工坊是独立页面，只处理表情和整图姿势。服饰工坊也单独保存，不会改动这个角色的基础形象。</div>
+      <div class="pose-tools" id="thinkingTools" hidden><h3>托腮思考（可选）</h3><div class="explain-box">只有勾选“托腮思考”后才需要这里的设置。它会调用生图模型重新画一张完整姿势图，不会影响普通表情。画面左侧和画面右侧指的是母版图片里看到的左右，用来选择哪一边的手托住下巴，不代表角色身体的左右。</div>
+      <div class="row"><label>托腮手的位置<select id="thinkingHand"><option value="right">母版画面右侧</option><option value="left">母版画面左侧</option></select></label>
+      <div class="btns"><button id="drawThinking">生成托腮姿势</button></div></div></div>
+      <div class="row"><label>表情方式<select id="exprMode"><option value="deform" selected>本地动态表情 · 推荐，不调用生图</option><option value="mouth">AI 精修嘴型 · 保留原眼睛</option><option value="ai">AI 精修眉毛和嘴 · 原眼睛不重画</option></select></label>
+      <label>任务<div class="btns"><button id="btnExpr">生成选中的</button><button id="cancelExpr" class="ghost sm">停止后续</button></div></label></div>
+      <div class="job" id="job-expr">
+        <div class="job-h"><b>生成中</b><span class="t" data-t>0.0s</span><span style="flex:1"></span>
+          <span class="hint" data-pct>0%</span></div>
+        <div class="track"><i data-bar></i></div>
+        <div class="msg" data-msg></div><div class="trace" data-trace></div>
+      </div>
+      <div class="chk" id="exprList"></div>
+      <div class="btns"><button class="ghost sm" id="lipSet">选中三种常用嘴型</button><button id="essentials" class="ghost sm">常用四种表情和四张姿势</button><button id="allFaces" class="ghost sm">全选面部</button><button id="clearFaces" class="ghost sm">清空选择</button><button class="ghost sm" id="tryFaces">合成并测试</button></div>
+      <div class="grid" id="exprGrid"></div>
+      <div class="workshop-section" id="extraActionSection"><h3>特色动作与道具</h3><div class="explain-box">给角色加一个小习惯，例如喝豆奶、抱玩偶或打哈欠。新生成或导入的单张动作图会短暂停留，再回到站姿。粉铃的两段喝果汁另有可动手臂和果汁盒，点「测试动作」看完整过程。换母版后请重新确认动作图。</div>
+        <div class="row"><label>动作名称<input id="extraActionName" placeholder="例如：喝豆奶"></label><label>触发方式<select id="extraActionTrigger"><option value="random_idle">空闲时随机</option><option value="click">轻点角色</option><option value="mood">空闲时切换表情</option><option value="manual">只手动测试</option></select></label></div>
+        <div class="range-row"><span>出现概率</span><input id="extraActionChance" type="range" min="1" max="100" value="18"><output id="extraActionChanceValue">18%</output></div>
+        <div class="hint">导入透明底全身图，或使用生图模型。先检查图片，再点「加入动作包」试播。轻点和切换表情也会按概率触发，设为 100% 可测试每次响应。</div>
+        <div class="btns"><button id="localAction" class="ghost">导入动作 PNG</button><input id="actionFile" type="file" accept="image/png" hidden><span class="hint">本地导入仅需动作名称，无需模型。</span></div>
+        <div id="habitSuggestionCard" class="explain-box" hidden><b>从角色参考图识别到的动作线索</b><div id="habitSuggestionText" style="margin-top:5px"></div><button class="ghost sm" id="useHabitSuggestion" style="margin-top:8px">带入动作描述</button></div>
+        <label>动作或道具描述<textarea id="extraPrompt" placeholder="例如：角色双手捧着一小盒豆奶，低头用吸管喝一口。盒子不要挡脸，保留原有眼睛和服装细节，画面中只出现一个角色和一盒饮料。"></textarea></label>
+        <div class="btns"><button class="ghost sm" id="extraSoy">填入喝豆奶示例</button><button class="ghost sm" id="extraProp">填入掏道具示例</button><button class="ghost sm" id="extraClear">清空描述</button><button class="ghost" id="saveExtraAction">只保存文字草稿</button><button id="generateExtraAction">生成动作图片</button><button class="ghost sm" id="cancelExtraAction">停止动作生成</button></div><div class="job" id="job-extra-action-generate"><div class="job-h"><b>生成中</b><span class="t" data-t>0.0s</span><span style="flex:1"></span><span class="hint" data-pct>0%</span></div><div class="track"><i data-bar></i></div><div class="msg" data-msg></div><div class="trace" data-trace></div></div><div id="extraActions" class="parts" style="margin-top:12px"></div>
+      </div>
+      <div class="workshop-section" id="legWorkshop"><h3>双腿制作与步态</h3>
+        <div class="explain-box">可以复制完整的一侧，也可以保留左右不同的鞋袜。应用后请试走和试跑，检查脚底、鞋子和裙边。</div>
+        <div class="row"><label>腿鞋来源<select id="exprLegSide"><option value="match">自动匹配双腿与鞋袜</option><option value="auto">自动选一侧复制</option><option value="0">画面左腿</option><option value="1">画面右腿</option><option value="custom">我手绘的单腿</option></select></label></div>
+        <details class="advanced-options"><summary>微调双腿的位置和长度</summary><div class="row"><label>两腿间距<input type="number" id="exprLegGap" value="0" step="1"></label><label>腿长比例<input type="number" id="exprLegScale" value="1" min=".65" max="1.35" step=".02"></label><label>整体左右位置<input type="number" id="exprLegX" value="0" step="1"></label><label>整体上下位置<input type="number" id="exprLegY" value="0" step="1"></label></div></details>
+        <div class="btns"><button id="exprApplyLeg">应用并预览</button><button id="exprChooseLeg" class="ghost">拆层页手绘一条腿</button><button id="exprLegWalk" class="ghost">试走路</button><button id="exprLegRun" class="ghost">试跑步</button></div>
+        <div class="hint" id="exprLegHint" aria-live="polite">先在形象工坊拆好腿，再回来调整。试动作前会自动合成当前预览。</div>
+      </div>
+      <div class="pose-tools" id="poseCalibration"><h3>姿势过渡与校准</h3>
+      <p id="bridgeSummary" class="hint"></p><button class="ghost sm" id="fillBridge">补画缺少的过渡</button>
+      <div class="btns" id="bridgeProof"></div><div class="explain-box">可调整整图姿势的位置和大小，无需生图。粉铃的坐下、摔晕共用站姿的脸，趴睡前会先跪撑。改动坐下或摔晕任一项会改用整图，单独调整睡姿会停用趴睡过渡。只改过位置或大小时，将偏移归零、比例恢复为 1 后重新合成，即可恢复过渡。</div><select id="whichPose"><option value="thinking">托腮思考</option><option value="sit">抱膝坐下</option><option value="dizzy">摔晕</option><option value="sleep">趴睡</option></select>
+      <div class="row3"><label>比例<input type="number" id="poseScale" step=".02" value="1"></label><label>左右<input type="number" id="poseX" value="0"></label><label>上下<input type="number" id="poseY" value="0"></label></div><button id="setPose">应用并查看</button> <button id="uploadPose" class="ghost">导入当前姿势 PNG</button><input id="poseAsset" type="file" accept="image/png" hidden>
+      </div>
+      <div id="expressionFinish"><div class="hint" id="exprHint" style="margin-top:10px"></div>
+      <div class="navbtns"><button class="ghost" data-go="4">← 上一步</button>
+        <div class="btns" style="margin:0"><button data-go="6">完成表情，去导出 →</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="page" id="page-6">
+    <div class="card">
+      <h2>导出与安装<span style="flex:1"></span><button class="ghost sm redo" data-redo="6" title="重新跑这一步">↻ 重做</button></h2>
+      <div class="sub">导出 ZIP 可以分享或带到另一台电脑。仅打包会保存在本机角色包目录。</div>
+      <div id="destination" class="hint"></div>
+      <div id="packReview" class="review" aria-live="polite" hidden></div>
+      <details id="zipPoses" class="zip-poses" hidden></details>
+      <div class="row3">
+        <div><label>角色 ID</label><input id="packId" placeholder="pet-xxxx"></div>
+        <div><label>显示名</label><input id="packName" placeholder="我的桌宠"></div>
+        <div><label>贴图密度</label><input id="packDensity" min="1" max="6" type="number" value="3.2" step="0.1"></div>
+      </div>
+      <div class="btns">
+        <button id="btnTry" class="ghost">合成预览</button><button id="btnExportZip" disabled>导出角色 ZIP</button><button id="btnPack" class="ghost" disabled>仅打包</button><button id="btnBuild" class="ghost" disabled>打包并安装</button>
+      </div>
+      <div id="zipStatus" class="zip-status" role="status"></div>
+      <p class="hint">在 Coopanion 的「形象」页点「导入角色压缩包」，直接选择 ZIP，无需解压。</p>
+      <div class="hint" id="buildHint" style="margin-top:11px"></div>
+      <div id="warnBox" style="display:none;margin-top:12px;background:#fffbeb;border:1px solid #fde68a;
+        border-radius:10px;padding:11px">
+        <div style="font-size:12.5px;font-weight:600;color:#b45309;margin-bottom:5px">合成提示</div>
+        <div id="warnList" class="hint" style="color:#92400e;white-space:pre-line"></div>
+      </div>
+      <div class="navbtns"><button class="ghost" data-go="4">← 返回拆层</button>
+        <details><summary>重置工程</summary><p class="hint">重置母版和下游结果，可从版本记录恢复。</p>
+        <button class="ghost sm" id="btnResetAll" style="color:#b91c1c;border-color:#fecaca">重置到生成母版前</button></details></div>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="page" id="page-7">
+    <div class="card">
+      <h2>服饰工坊<span style="flex:1"></span><button class="ghost sm" id="outfitOpenProjects">选择角色</button></h2>
+      <div class="sub">选一个已有角色，按形象工坊的完整流程制作新造型。原角色保持不变，每个服饰方案会成为独立可安装的角色包。</div>
+      <div class="explain-box">衣服、首饰、头饰、袜子、鞋子和其他配件都可以制作。服饰参考图可以来自不同角色，例如上传一件衣服，再要求新裤子沿用它的颜色、材质和花纹风格。</div>
+      <div class="step-strip" data-stepper="outfit">
+        <button class="on" type="button" data-outfit-go="start">1 新建方案</button><button type="button" data-outfit-go="reference">2 参考图与提示词</button><button type="button" data-outfit-go="templates">3 生成造型模板</button><button type="button" data-outfit-go="split">4 拆层检查</button><button type="button" data-outfit-go="rig">5 绑骨预览</button><button type="button" data-outfit-go="publish">6 导出与安装</button>
+      </div>
+      <div class="hint" id="outfitBaseStatus">先打开一个已经完成母版制作的角色项目。</div>
+      <section class="workshop-section" id="outfitPanelStart">
+        <h3>1 · 新建服饰方案</h3>
+        <div class="pose-line"><img id="wardrobeImage" hidden alt="换装底稿"><div><strong>换装底稿</strong><p class="hint" id="wardrobeNote"></p></div>
+        <label id="wardrobeToggle"><input type="checkbox" id="useWardrobe" checked> 衣服方案参考底稿</label>
+        <button class="ghost" id="makeWardrobe">补画底稿</button></div>
+        <div class="row"><label>方案名称<input id="outfitName" maxlength="80" placeholder="例如：海边夏日套装"></label><label>主要类别<select id="outfitCategory"><option value="clothing">衣服</option><option value="jewelry">首饰</option><option value="headwear">头饰</option><option value="socks">袜子</option><option value="shoes">鞋子</option><option value="accessory">其他配件</option></select></label></div>
+        <div class="btns"><button id="outfitStart">新建制作方案</button><button class="ghost" id="outfitRefreshRuns">刷新方案</button></div>
+        <div id="outfitRunList" class="parts" style="margin-top:12px"></div>
+      </section>
+      <section class="workshop-section" id="outfitPanelReference" hidden>
+        <h3>2 · 写服饰要求，可选参考图</h3>
+        <p class="hint">可以上传衣服、首饰、头饰、袜子或鞋子的参考图，让模型继承它的风格。只写文字也可以制作，不上传参考图时直接按文字设计。</p>
+        <input id="outfitReferenceFile" type="file" accept="image/*" hidden><button class="ghost" id="uploadOutfitReference">上传衣服或配件参考图</button>
+        <div id="outfitReferences" class="reference-grid"></div>
+        <label>你想制作什么<textarea id="outfitBrief" placeholder="例如：给当前角色设计一条裤子，上传的上衣只作为风格参考。保留原角色的脸、发型、头饰、尾巴和双腿。"></textarea></label>
+        <div class="btns"><button id="outfitWritePrompt">整理服饰提示词</button><button class="ghost" id="outfitToTemplates">确认提示词，下一步 →</button></div>
+        <label>AI 整理的提示词<textarea id="outfitPrompt" placeholder="点击“读参考图并写提示词”后会在这里显示，可以继续修改。"></textarea></label>
+        <div class="job" id="job-outfit-prompt"><div class="job-h"><b>准备中</b><span class="t" data-t>0.0s</span><span style="flex:1"></span><span class="hint" data-pct>0%</span></div><div class="track"><i data-bar></i></div><div class="msg" data-msg></div><div class="trace" data-trace></div></div>
+      </section>
+      <section class="workshop-section" id="outfitPanelTemplates" hidden>
+        <h3>3 · 生成并挑选造型模板</h3>
+        <div class="explain-box">AI 会以当前角色为底图，参考你选的服饰图片，生成多张完整造型供挑选。生成前会提示可能产生的模型费用。</div>
+        <label>生成数量<input id="outfitCandidateCount" type="number" min="1" max="6" value="3"></label>
+        <div class="btns"><button id="outfitGenerateTemplates">生成造型模板</button><button class="ghost" data-outfit-go="reference">← 返回参考与提示词</button></div>
+        <div class="job" id="job-outfit-templates"><div class="job-h"><b>准备中</b><span class="t" data-t>0.0s</span><span style="flex:1"></span><span class="hint" data-pct>0%</span></div><div class="track"><i data-bar></i></div><div class="msg" data-msg></div><div class="trace" data-trace></div></div>
+        <div id="outfitCandidates" class="grid"></div>
+        <div class="btns"><button id="outfitToSplit">选好模板，开始拆层 →</button></div>
+      </section>
+      <section class="workshop-section" id="outfitPanelSplit" hidden>
+        <h3>4 · 拆层并检查</h3>
+        <p class="hint">使用与形象工坊相同的拆层引擎和部件检查规则。检查脸、头饰、耳朵、尾巴、左右手臂和双腿后再继续。</p>
+        <div class="btns"><button id="outfitSplit">开始拆分造型图层</button><button class="ghost" id="outfitCancelSplit">停止拆层</button></div>
+        <div class="job" id="job-outfit-split"><div class="job-h"><b>准备中</b><span class="t" data-t>0.0s</span><span style="flex:1"></span><span class="hint" data-pct>0%</span></div><div class="track"><i data-bar></i></div><div class="msg" data-msg></div><div class="trace" data-trace></div></div>
+        <div id="outfitParts" class="parts"></div>
+        <div class="btns"><button id="outfitToRig">检查完成，继续绑骨 →</button></div>
+      </section>
+      <section class="workshop-section" id="outfitPanelRig" hidden>
+        <h3>5 · 绑骨与动作预览</h3>
+        <p class="hint">绑骨沿用形象工坊的骨架和站姿规则，双腿、尾巴、手臂等继续按部件定位。生成预览前可填写新造型包名称和 ID。</p>
+        <div class="row3"><label>显示名称<input id="outfitPackName" placeholder="例如：海边夏日套装"></label><label>包 ID<input id="outfitPackId" placeholder="pet-outfit-xxxx"></label><label>贴图密度<input id="outfitDensity" type="number" value="3.2" min="1" max="6" step=".1"></label></div>
+        <div class="row"><label>新服饰步态<select id="outfitHem"><option value="auto">根据新裙摆自动调整</option><option value="long">长裙小步</option><option value="short">短裙自然步</option><option value="free">其他下装</option></select></label>
+        <label><input type="checkbox" id="outfitPoses" checked> 补做这套服饰的坐下、趴睡、摔晕</label></div>
+        <div class="row3"><label>这套衣服的步幅 %<input id="outfitStride" type="number" min="55" max="125" value="100"></label>
+        <label>风力 %<input id="outfitWind" type="number" min="0" max="160" value="100"></label>
+        <label>跟步晃动 %<input id="outfitFollow" type="number" min="0" max="150" value="100"></label></div>
+        <div class="btns"><label><input id="outfitBreeze" type="checkbox" checked> 随机微风</label>
+        <label><input id="outfitPoseEyes" type="checkbox" checked> 自动匹配坐姿眼睛</label></div>
+        <label><input id="outfitTransitions" type="checkbox" checked> 屈膝与趴睡过渡</label>
+        <label><input id="outfitBridges" type="checkbox"> 同时补画这套衣服的半蹲和跪撑</label>
+        <p class="hint">坐下、趴睡和摔晕最多 3 张，额外过渡最多 2 张。只补缺图，已完成的图可复用。</p>
+        <div id="outfitPoseThumbs" class="reference-grid"></div>
+        <div class="btns"><button id="outfitBuildPreview">绑骨并生成预览</button><button class="ghost" id="outfitCancelBuild">停止预览任务</button></div>
+        <div class="job" id="job-outfit-build"><div class="job-h"><b>准备中</b><span class="t" data-t>0.0s</span><span style="flex:1"></span><span class="hint" data-pct>0%</span></div><div class="track"><i data-bar></i></div><div class="msg" data-msg></div><div class="trace" data-trace></div></div>
+        <div class="reference-grid"><img id="outfitBuildPreviewImage" alt="已绑骨造型预览" style="max-width:420px;max-height:520px;object-fit:contain" hidden></div>
+        <div id="outfitBuildWarnings" class="hint"></div>
+        <div id="outfitReview" class="review" hidden></div>
+        <div class="btns"><button id="outfitToPublish">预览通过，去导出或安装 →</button></div>
+      </section>
+      <section class="workshop-section" id="outfitPanelPublish" hidden>
+        <h3>6 · 导出与安装</h3>
+        <div id="outfitPackReview" class="review" hidden></div>
+        <details id="outfitZipPoses" class="zip-poses" hidden></details>
+        <p class="hint">造型 ZIP 包含完整角色。想同时保留原形象，请给新造型使用不同的角色 ID。</p>
+        <div class="btns"><button id="outfitExportZip" disabled>导出造型 ZIP</button><button id="outfitPackOnly" class="ghost" disabled>仅打包</button><button id="outfitInstall" class="ghost" disabled>打包并安装</button><button class="ghost" data-outfit-go="rig">← 返回绑骨预览</button></div>
+        <div id="outfitPublishResult" class="hint"></div>
+        <div id="outfitZipStatus" class="zip-status" role="status"></div>
+        <p class="hint">在 Coopanion 的「形象」页点「导入角色压缩包」，直接选择 ZIP，无需解压。</p>
+      </section>
+      <div class="navbtns"><button class="ghost" data-go="4">返回形象工坊</button><span></span></div>
+    </div>
+  </div>
+  <!-- 8 · 文档 -->
+  <div class="page" id="page-8">
+    <div class="card guide-page">
+      <h2>文档</h2>
+      <div class="sub">基础版文档按安装、制作、检查、导出和问题处理分区。左侧目录会直接切换章节。</div>
+      <details class="guide-more"><summary>基础版的完整验收次序</summary><p>先确认角色身份和标准站姿，再看透明层，再播放动作，最后重合成和导出。检查时分别确认原图固定外观、母版姿势、拆层归属、动作表现和导出包内容，不要用一个通过状态代替全部检查。</p><p>裙子被腿挡住的位置也要有布料像素。发饰应只有一个来源。走路时要看手臂、脚步和裙摆。更换角色母版后重新查看相关姿势，不要继续相信旧缩略图。</p><p>模型请求可能收费，ComfyUI 拆层会使用本机资源。一个任务未结束前不要重复提交，取消后先查看队列状态。</p></details>      <div class="guide-grid">
+        <section class="workshop-section doc-section" id="doc-quickstart" data-doc-section="quickstart">
+          <h3>快速开始</h3>
+          <ol><li>安装 Python 3.11+，按快速开始文档安装依赖。</li><li>复制 config.example.json 为 config.json，填写图像、视觉和文本服务。</li><li>需要拆层时先运行自行准备的 ComfyUI。</li><li>双击 start_basic.bat，打开本机 8800 地址。</li><li>创建普通基础工程，上传全身参考图，检查母版和拆层。</li><li>播放基础动作，确认后导出角色 ZIP 并在 COO 导入。</li></ol><p>先用推荐平衡档跑通一个简单角色。ComfyUI 节点、权重和模型服务由用户自行准备。</p>
+        </section>\n        <section class="workshop-section doc-section" id="doc-workflow" data-doc-section="workflow">
+          <h3>工程与素材</h3>
+          <p>工程保存在本机，可继续、搜索、排序和归档。归档不删除素材。备份时完整复制工程文件夹，保留状态文件、图片和相对路径。</p><p>母版是拆层和动作的共同基准。重新选择母版后，检查拆层和动作是否仍然对应。不要把用户项目和原图放入公开发布目录。</p>
+        </section>\n        <section class="workshop-section doc-section" id="doc-actions" data-doc-section="actions">
+          <h3>基础表情与动作</h3>
+          <p>基础动作包括界面提供的常用表情、走路、坐下、趴睡和摔晕等。每个工程的可用资源以预览和导出检查为准。</p><p>走路看摆臂、脚步交替和裙摆遮挡。坐下看手掌、膝盖和裙摆。趴睡看头发与衣服落地。摔晕看身体接地和四肢方向。缺少独立整图时不要把动作名称当作已完成。</p><p>基础版没有角色专属道具动作和单独服装动作包。</p>
+        </section>\n        <section class="workshop-section doc-section" id="doc-split-settings" data-doc-section="split-settings">
+          <h3>拆层与参数</h3>
+          <p>推荐从平衡档开始。分辨率影响部件边缘细节，步数和深度提高会增加等待与资源消耗。补画能尝试填被遮挡区域，也可能生成与原画不同的布料或头发。</p><p>每次只改一项设置。拆错图层时先检查母版、遮罩和层次，继续升参数未必能解决归属错误。工坊一次只运行一个重任务。</p>
+        </section>\n        <section class="workshop-section doc-section" id="doc-layers" data-doc-section="layers">
+          <h3>预览与检查</h3>
+          <p>放大查看闭眼黑边、发饰重影、袖口断层、裙摆空洞、腿鞋配对和鞋底位置。走路、坐下与趴睡都要检查，因为有些遮挡问题只会在特定姿势出现。</p><p>裙子被腿挡住的布料区域需要在图层里补全。改动后重新合成。已导出的 ZIP 不会自动更新。</p><p>拖动角色可看整体跟随效果。单层头发只能整体移动，基础版不提供发束级物理调校。</p>
+        </section>\n        <section class="workshop-section doc-section" id="doc-extras" data-doc-section="extras">
+          <h3>基础版范围</h3>
+          <p>本版提供普通基础工程、基础表情与常用动作预览、必要图层检查和 COO 角色 ZIP 导出。</p><p>专业服饰制作、多套服装切换、特色道具动作包、角色专属过渡和跨电脑 COO 补丁不在基础版功能范围内。需要这些能力时应使用独立专业或定制版本。</p>
+        </section>\n        <section class="workshop-section doc-section" id="doc-troubleshooting" data-doc-section="troubleshooting">
+          <h3>常见问题</h3>
+          <details><summary>模型任务开始失败</summary><p>检查服务地址、模型名、密钥和额度。模型连通不代表支持所有图像操作。</p></details><details><summary>拆层连不上</summary><p>确认 ComfyUI、节点与模型权重已启动和加载。基础包不含这些外部资源。</p></details><details><summary>任务很慢或内存提示不足</summary><p>等当前任务结束，关闭其他重型程序。从较轻设置开始，不要重复点击或打开第二个工坊。</p></details><details><summary>导入后还是旧角色</summary><p>重新导出新 ZIP，在 COO 中导入更新包并重新选中。</p></details>
+        </section>\n        <section class="workshop-section doc-section" id="doc-cost-and-history" data-doc-section="cost-and-history">
+          <h3>费用与隐私</h3>
+          <p>模型服务可能收费。参考图或提示词会按当前功能发送给你配置的服务商，数据保留方式由服务商决定。</p><p>config.json 和 API 密钥只留在本机。公开发布只带空白示例配置。诊断包可能包含角色图片，分享前先检查。</p><p>模型费用、ComfyUI、节点和权重由相应服务与授权决定，本项目不随基础包提供。</p>
+        </section>
+      </div>
+      <div class="guide-credit">形象工坊由开发者 Yukiena 制作。感谢你反馈使用中遇到的问题。</div>
+      <div class="navbtns"><button class="ghost" data-go="1">回到形象工坊 →</button></div>
+    </div>
+  </div>
+</section>
+
+<aside>
+  <div class="card" id="live"><h2 style="font-size:16px">桌宠预览</h2>
+  <div id="stageMsg" class="hint">上传角色后在此查看</div><img id="preview" alt="当前参考">
+  <div id="stage" hidden></div><div id="controls" hidden>
+  <div class="tour"><button class="ghost sm" id="runTour">连续试动作</button><span id="tourStatus" role="status">站立 → 走跑 → 挥手 → 说话 → 睡觉</span></div>
+  <div id="liveBtns" class="btns"></div>
+  <label><input id="slow" type="checkbox">慢动作</label><label><input id="joints" type="checkbox">关节</label><label><input id="boxes" type="checkbox">部件框</label>
+  <div class="hint">支持点击、拖动、抛起。关节与部件框显示站姿基准。</div></div></div>
+  <div class="card"><h2 style="font-size:14px">日志</h2><div id="log">（还没有日志）</div></div>
+</aside>
+</main>
+
+<div class="modal" id="modal">
+  <div class="stage"><img id="modalImg"></div>
+  <div class="bar">
+    <span class="nm" id="modalCap"></span>
+    <button id="zOut">−</button>
+    <span class="zoom" id="zPct">100%</span>
+    <button id="zIn">+</button>
+    <button id="zFit">适应</button>
+    <button id="zOne">1:1</button>
+    <button id="modalClose">关闭</button>
+  </div>
+</div>
+
+<script src="/library.js?v=__STUDIO_VERSION__"></script>
+<script src="/settings.js?v=__STUDIO_VERSION__"></script>
+<script src="/review.js?v=__STUDIO_VERSION__"></script>
+<script src="/export.js?v=__STUDIO_VERSION__"></script>
+<script>
+const STUDIO_VERSION='__STUDIO_VERSION__';
+const $ = s => document.querySelector(s);
+const logLines = [];
+function log(...a){
+  logLines.push(`[${new Date().toLocaleTimeString('zh-CN',{hour12:false})}] ${a.join(' ')}`);
+  while (logLines.length > 400) logLines.shift();
+  const el = $('#log'), bottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 24;
+  el.textContent = logLines.join('\n');
+  if (bottom) el.scrollTop = el.scrollHeight;
+}
+const STEPS=[
+  {n:1,t:'上传立绘',group:'形象工坊'},{n:2,t:'写提示词',group:'形象工坊'},
+  {n:3,t:'生成母版',group:'形象工坊'},{n:4,t:'拆层部件',group:'形象工坊'},
+  {n:5,t:'表情与动作',group:'形象工坊',optional:true},{n:6,t:'导出与安装',group:'完成'},
+];
+let PAGE=1;
+const DOC_SECTIONS=[
+  {key:'quickstart',title:'快速开始'},
+  {key:'workflow',title:'工程与素材'},
+  {key:'actions',title:'表情与动作'},
+  {key:'split-settings',title:'拆层参数'},
+  {key:'layers',title:'图层与遮挡'},
+  {key:'extras',title:'基础版范围'},
+  {key:'troubleshooting',title:'常见问题'},
+  {key:'cost-and-history',title:'费用与隐私'},
+];
+let ACTIVE_DOC='quickstart';
+
+/* ---------- 导航 ---------- */
+function buildNav(){
+  const nav=$('#nav');
+  nav.innerHTML='';
+  const switcher=document.createElement('div');switcher.className='nav-workshops';
+  switcher.innerHTML='<button class="ghost" data-workshop="image">🧍 形象工坊</button><button class="ghost" data-workshop="expression">🎭 表情工坊</button>';
+  switcher.querySelector('[data-workshop="image"]').onclick=()=>goPage(1);
+  switcher.querySelector('[data-workshop="expression"]').onclick=()=>goPage(5);
+  nav.append(switcher);
+  nav.insertAdjacentHTML('beforeend','<div class="sep">流程</div>');
+  let group='';
+  for(const s of STEPS){
+    if(s.group!==group){group=s.group;const heading=document.createElement('div');heading.className='sep';heading.textContent=group;nav.append(heading)}
+    const a=document.createElement('a');
+    a.dataset.page=s.n;
+    a.innerHTML=`<span class="num">${s.n}</span><span class="txt">${s.t}</span>`;
+    a.onclick=()=>next(s.n);
+    nav.append(a);
+  }
+  const docsHeading=document.createElement('div'); docsHeading.className='sep'; docsHeading.textContent='文档'; nav.append(docsHeading);
+  for(const [i,doc] of DOC_SECTIONS.entries()){
+    const a=document.createElement('a');
+    a.className='doc-link';
+    a.dataset.docSection=doc.key;
+    a.title=doc.title;
+    a.innerHTML=`<span class="num">${i+1}</span><span class="txt">${doc.title}</span>`;
+    a.onclick=()=>openDoc(doc.key);
+    nav.append(a);
+  }
+  paintDoc();
+  paintDoc();
+  paintNav();
+}
+function paintDoc(){
+  document.querySelectorAll('#page-8 .doc-section').forEach(section=>{
+    section.classList.toggle('active',section.dataset.docSection===ACTIVE_DOC);
+  });
+}
+function openDoc(key){
+  if(!DOC_SECTIONS.some(doc=>doc.key===key))return;
+  ACTIVE_DOC=key;
+  paintDoc();
+  goPage(8);
+  paintNav();
+}
+function goPage(n){
+  if(n===0){settingsApi?.open('models');return}
+  if(n!==PAGE)stopTour(true);
+  if(n===7&&PID){
+    if(!OUTFIT_RUN)outfitStep('start');
+    refreshOutfitRuns().catch(e=>{if(PID)say(e.message)});
+  }
+  PAGE=n;document.body.classList.toggle('quickPage',n===9);
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+n));
+  paintNav(); StudioDesk.progress();updateViewer();window.scrollTo({top:0,behavior:'smooth'});
+  if(n===5&&String(STATE.art?.habit_prompt||'').trim()&&STATE.art.habit_prompt!=='无'){
+    setTimeout(()=>{el('habitSuggestionCard').scrollIntoView({behavior:'smooth',block:'center'});say('已从参考图发现角色动作线索，可在表情工坊直接制作')},220)
+  }
+}
+function paintNav(){
+  const workshop=PAGE>=1&&PAGE<=4?'image':PAGE===5?'expression':PAGE===7?'outfit':'';
+  document.querySelectorAll('.nav-workshops button[data-workshop]').forEach(b=>b.classList.toggle('active',b.dataset.workshop===workshop));
+  document.querySelectorAll('#nav a[data-page]').forEach(a=>{
+    const n=+a.dataset.page;
+    a.classList.toggle('on',n===PAGE);
+    a.classList.toggle('done',!!STEP_DONE[n]);
+  });
+  document.querySelectorAll('#nav a[data-doc-section]').forEach(a=>{
+    a.classList.toggle('on',PAGE===8&&a.dataset.docSection===ACTIVE_DOC);
+  });
+  const required=STEPS.filter(s=>!s.optional),done=required.filter(s=>STEP_DONE[s.n]).length;
+  $('#totalBar').style.width=Math.round(done/required.length*100)+'%';
+}
+/* ---------- 任务进度条 ---------- */
+const JOB_TITLES={split:'拆层中',master:'生成母版中',polish:'读图中',expr:'生成表情中',mouth:'画嘴中','outfit-generate':'生成服饰中','extra-action-generate':'生成特色动作中','outfit-prompt':'整理服饰提示词中','outfit-templates':'生成服饰模板中','outfit-split':'拆分服饰图层中','outfit-build':'生成服饰骨骼预览中'};
+function paintJob(kind, job){
+  const el=$('#job-'+kind); if(!el) return;
+  if(!job){ el.classList.remove('on'); return; }
+  el.classList.add('on');
+  el.classList.toggle('err', job.status==='error');
+  el.classList.toggle('ok', job.status==='done');
+  el.querySelector('b').textContent =
+    job.status==='error'?'失败':(job.status==='done'?'完成':(JOB_TITLES[kind]||'进行中'));
+  el.querySelector('[data-bar]').style.width=Math.round((job.progress||0)*100)+'%';
+  el.querySelector('[data-pct]').textContent=Math.round((job.progress||0)*100)+'%';
+  el.querySelector('[data-t]').textContent=(job.elapsed||0).toFixed(1)+'s';
+  el.querySelector('[data-msg]').textContent =
+    job.status==='error' ? (job.error||'').slice(0,300) : (job.message||'');
+  const tr=(job.trace||[]);
+  el.querySelector('[data-trace]').textContent = tr.length ? '耗时：'+tr.join(' · ') : '';
+}
+
+/* ---------- 模型配置 ---------- */
+const ROLES=[
+  {id:'image',label:'生图模型',desc:'出母版、重画单个部件'},
+  {id:'vision',label:'视觉模型',desc:'看原图写特征清单'},
+  {id:'chat',label:'对话模型',desc:'把口语要求整理成提示词'},
+];
+let Z=1, TX=0, TY=0, drag=null;
+function applyZoom(){
+  const img=$('#modalImg');
+  img.style.transform=`translate(${TX}px,${TY}px) scale(${Z})`;
+  $('#zPct').textContent=Math.round(Z*100)+'%';
+}
+function showModal(src,cap){
+  $('#modalImg').src=src; $('#modalCap').textContent=cap||'';
+  $('#modal').classList.add('on');
+  Z=1; TX=0; TY=0;
+  $('#modalImg').onload=()=>{ fitModal(); applyZoom(); };
+  if($('#modalImg').complete) setTimeout(()=>{ fitModal(); applyZoom(); },60);
+}
+function fitModal(){
+  const img=$('#modalImg');
+  const vw=window.innerWidth-80, vh=window.innerHeight-140;
+  const w=img.naturalWidth||800, h=img.naturalHeight||800;
+  Z=Math.min(vw/w, vh/h, 1);
+  TX=0; TY=0; applyZoom();
+}
+$('#modalClose').onclick=()=>$('#modal').classList.remove('on');
+$('#modal').onclick=e=>{ if(e.target.id==='modal'||e.target.classList.contains('stage')) $('#modal').classList.remove('on'); };
+$('#zIn').onclick=e=>{e.stopPropagation(); Z=Math.min(Z*1.25,12); applyZoom();};
+$('#zOut').onclick=e=>{e.stopPropagation(); Z=Math.max(Z/1.25,0.05); applyZoom();};
+$('#zFit').onclick=e=>{e.stopPropagation(); fitModal();};
+$('#zOne').onclick=e=>{e.stopPropagation(); Z=1; TX=0; TY=0; applyZoom();};
+$('#modal').addEventListener('wheel', e=>{
+  if(!$('#modal').classList.contains('on')) return;
+  e.preventDefault();
+  const k=Math.exp(-e.deltaY*0.0016);
+  Z=Math.max(0.05, Math.min(12, Z*k)); applyZoom();
+}, {passive:false});
+$('#modal').addEventListener('mousedown', e=>{
+  if(e.target.tagName==='BUTTON') return;
+  drag={x:e.clientX-TX, y:e.clientY-TY};
+  $('#modal').classList.add('grabbing');
+});
+window.addEventListener('mousemove', e=>{
+  if(!drag) return;
+  TX=e.clientX-drag.x; TY=e.clientY-drag.y; applyZoom();
+});
+window.addEventListener('mouseup', ()=>{ drag=null; $('#modal').classList.remove('grabbing'); });
+window.addEventListener('keydown', e=>{
+  if(!$('#modal').classList.contains('on')) return;
+  if(e.key==='Escape') $('#modal').classList.remove('on');
+  if(e.key==='+'||e.key==='='){ Z=Math.min(Z*1.25,12); applyZoom(); }
+  if(e.key==='-'){ Z=Math.max(Z/1.25,0.05); applyZoom(); }
+  if(e.key==='0'){ fitModal(); }
+});
+$('#srcImg').onclick=()=>{ if(PID&&INPUT) showModal(art(PID,INPUT),'原始立绘'); };
+
+
+let PID='',INPUT='',CFG,STATE={},STEP_DONE={},LIB=[],tick,notice,formSig,seq=0,defaultReq,live=null,liveKey='',candidateSig='',partSig='',exprSig='',outfitDraftSig='',outfitReferenceSig='',outfitResultSig='',extraActionSig='';
+const el=id=>document.getElementById(id),val=id=>el(id).value,num=id=>Number(val(id));
+const art=(id,path)=>'/api/artifact?id='+id+'&f='+encodeURIComponent(path);
+const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const WORKSPACE_SETTINGS='pet-studio-workspace-settings';
+let workspaceSettings={accent:'#31645a',background:'#f4f7fc',backgroundImage:'',contrast:100,brightness:100,blur:0};
+let settingsApi=null;
+function renderProviderSummary(){
+ const box=el('providerSummary');if(!box||!CFG?.providers)return;
+ const labels={image:'生图',vision:'视觉',chat:'对话'};
+ box.innerHTML=Object.entries(labels).map(([id,label])=>{const p=CFG.providers[id]||{};const host=(p.base_url||'未配置').replace(/^https?:\/\//,'').split('/')[0];return '<div style="margin:3px 0"><b>'+label+'</b> · '+esc(host)+' · '+esc(p.model||'未选模型')+'</div>'}).join('');
+}
+function applyWorkspaceSettings(value=workspaceSettings){
+  workspaceSettings={...workspaceSettings,...value};
+  document.documentElement.style.setProperty('--blue',workspaceSettings.accent);
+  document.documentElement.style.setProperty('--blue2',workspaceSettings.accent);
+  document.documentElement.style.setProperty('--workspace-contrast',workspaceSettings.contrast+'%');
+  document.documentElement.style.setProperty('--workspace-brightness',workspaceSettings.brightness+'%');
+  document.documentElement.style.setProperty('--workspace-blur',workspaceSettings.blur+'px');
+  document.documentElement.style.setProperty('--workspace-bg-color',workspaceSettings.background);
+  document.documentElement.style.setProperty('--workspace-bg-image',workspaceSettings.backgroundImage?'url("'+workspaceSettings.backgroundImage.replace(/["\\]/g,'\\$&')+'")':'none');
+  const stage=el('stage');if(stage)stage.style.backgroundColor=workspaceSettings.background;
+ StudioDesk.saveTheme(workspaceSettings);
+}
+async function loadWorkspaceSettings(){
+  const disk=await api('appearance');
+  if(disk?.accent){workspaceSettings=disk;StudioDesk.restored(disk);return}
+  try{
+    const saved=JSON.parse(localStorage.getItem(WORKSPACE_SETTINGS)||'{}');
+    workspaceSettings={...workspaceSettings,...saved,background:saved.background||saved.bg||workspaceSettings.background,backgroundImage:saved.backgroundImage||saved.bgImage||workspaceSettings.backgroundImage};
+  }catch(_){ }
+}
+function say(m){if(el('studio-settings-dialog')?.open)settingsApi?.setStatus(m);log(m);el('messages').textContent=m;clearTimeout(notice);notice=setTimeout(()=>el('messages').textContent='',5200)}
+window.addEventListener('unhandledrejection',e=>{say(e.reason?.message||String(e.reason));e.preventDefault()});
+async function api(path,options){
+ const r=await fetch('/api/'+path,options);
+ let v;
+ try{v=await r.json()}catch(_){
+  const text=(await r.text().catch(()=>''))?.slice(0,180);
+  throw Error('服务返回了无效内容'+(text?'：'+text:'，请检查本地服务是否正在运行'))
+ }
+ if(!r.ok || (v.ok===false&&v.error&&!v.confirm))throw Error(v.error||'请求失败');
+ return v
+}
+const post=(op,data={})=>api(op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:PID,...data})});
+const working=k=>STATE.jobs?.[k]?.status==='running';
+function button(id,fn){
+ el(id).onclick=async e=>{
+   const x=e.currentTarget;
+   x.disabled=true;
+   try{await fn()}finally{
+     const jobs={btnMaster:'master',btnExpr:'expr',drawThinking:'expr',btnSplit:'split',forceSplit:'split',generateExtraAction:'extra-action-generate'};
+     x.disabled=x.dataset.checkDisabled==='1'||!!(jobs[id]&&working(jobs[id]));
+   }
+ }
+}
+function btn(label,fn){
+ const x=document.createElement('button');x.textContent=label;x.className='ghost sm';
+ x.onclick=async e=>{e.stopPropagation();x.disabled=true;try{await fn()}finally{x.disabled=false}};
+ return x
+}
+function requirePid(){if(!PID)throw Error('请先上传角色或打开项目')}
+function configForm(){
+ el('provBox').innerHTML=ROLES.map(({id,label,desc})=>{
+ const c=CFG.providers[id];
+ return '<h3>'+label+' · '+desc+'</h3><div class="row"><label>API 地址<input id="url'+id+'" value="'+esc(c.base_url)+'"></label><label>密钥<input type="password" id="key'+id+'" placeholder="'+(c.has_key?'已配置，留空保留':'请填写')+'"></label></div><div class="row3"><label>模型<input id="model'+id+'" list="list'+id+'" value="'+esc(c.model)+'"><datalist id="list'+id+'"></datalist></label><label>等待上限（秒）<input id="wait'+id+'" type="number" min="15" value="'+c.timeout+'"></label><label>可用模型<button style="display:block" id="fetch'+id+'" class="ghost">拉列表</button></label></div><div class="hint" id="msg'+id+'"></div>'
+ }).join('');
+ el('proxyUrl').value=CFG.network?.proxy_url||'';
+ el('proxyHint').textContent='检查线路只访问模型列表，不发送密钥或角色图。测试编辑会用合成图单独验证，可能计费。';
+ for(const {id} of ROLES){
+  el('url'+id).oninput=()=>{
+   el('list'+id).replaceChildren();
+   el('msg'+id).textContent=CFG.providers[id].has_key&&val('url'+id).trim()!==CFG.providers[id].base_url?'更换服务地址后需要重新填写密钥。':'';
+  };
+ }
+ ROLES.forEach(({id})=>button('fetch'+id,async()=>{
+  const msg=el('msg'+id);if(!val('url'+id).trim())return msg.textContent='请填写 API 地址';msg.textContent='正在连接模型服务…';
+  try{
+   const url=val('url'+id),key=val('key'+id),proxy=val('proxyUrl');
+   const res=await post('models',{role:id,base_url:url,api_key:key,proxy_url:proxy});
+   if(val('url'+id)!==url||val('key'+id)!==key||val('proxyUrl')!==proxy)return msg.textContent='设置有变化，请重新拉列表。';
+   el('list'+id).replaceChildren(...res.models.map(m=>new Option(m,m)));
+   if(id==='image'&&!res.models.length&&res.all?.length){
+    msg.textContent='已连接，但没有识别出生图模型。可直接填写服务商给出的生图模型 ID。';
+    el('modelimage').focus();return
+   }
+   msg.textContent=res.models.length?'已获取 '+res.models.length+' 个模型。也可以直接输入模型 ID。':'接口已连接，但没有返回模型列表。请直接输入服务商提供的模型 ID。';
+   el('model'+id).focus()
+  }catch(e){
+   msg.textContent='模型列表获取失败：'+(e.message||String(e))+'。确认地址包含正确的 /v1 前缀和 Key；也可以直接输入已知模型 ID 后保存测试。';
+  }
+ }));
+ el('timeout').oninput=()=>el('waitimage').value=val('timeout');
+ el('waitimage').oninput=()=>el('timeout').value=val('waitimage');
+ renderProviderSummary();
+}
+function status(){
+ const n=ROLES.filter(x=>CFG.providers[x.id].ready).length;
+ el('apiState').textContent='模型 '+n+'/3';renderProviderSummary();STEP_DONE[0]=n===3;paintNav()
+}
+async function saveCfg(){
+ const providers={};
+ for(const {id} of ROLES){
+ const c=providers[id]={base_url:val('url'+id).trim().replace(/\/+$/,''),model:val('model'+id).trim(),timeout:Math.max(15,num('wait'+id)||180)};
+ if(val('key'+id).trim())c.api_key=val('key'+id).trim();
+ if(CFG.providers[id].has_key&&!c.api_key&&c.base_url!==CFG.providers[id].base_url.replace(/\/+$/,'')){
+  if(!confirm(CFG.providers[id].label+'的地址已修改。新地址需要新密钥，确认清除旧密钥并保存？'))throw Error('已取消保存');
+ }
+ }
+ CFG=await post('config',{network:{proxy_url:val('proxyUrl').trim()},providers,split:{resolution:num('spRes'),steps:num('spSteps'),depth:num('depth'),lama:val('spLama')==='true'},master:{size:val('genSize'),candidates:num('candCount'),workers:num('workers'),retries:num('retry')},pack:{density:num('packDensity')}});renderProviderSummary();
+ for(const {id} of ROLES){el('key'+id).value='';el('key'+id).placeholder=CFG.providers[id].has_key?'已配置，留空保留':'请填写'}
+ status();await settingsApi?.refreshProviders()
+}
+for(const k of ['btnSaveCfg','btnSaveCfg2'])button(k,async()=>{await saveCfg();say('已保存配置')});
+button('editImageProvider',()=>{settingsApi.open('models');el('urlimage').scrollIntoView({block:'center'});el('urlimage').focus()});
+button('routeCheck',async()=>{
+ const hint=el('proxyHint');
+ hint.textContent='正在检查生图地址…';
+ try{
+  const result=await post('check-route',{base_url:val('urlimage').trim(),proxy_url:val('proxyUrl').trim()});
+  hint.textContent=result.route+' · '+result.message+'。尚未验证密钥和参考图编辑权限。';
+ }catch(e){hint.textContent=e.message}
+});
+button('editCheck',async()=>{
+ if(!confirm('保存设置并用一张合成圆形图测试生图接口，可能产生费用。继续？'))return;
+ await saveCfg();const hint=el('proxyHint');hint.textContent='正在测试参考图编辑…';
+ try{
+  await autoImageModelBeforeJob();
+  const r=await post('test',{role:'image'});hint.textContent=r.model+' · '+r.message
+ }catch(e){hint.textContent=e.message}
+});
+button('autoImageModel',async()=>{
+ await saveCfg();
+ const r=await autoImageModelBeforeJob(true);
+ say('按模型列表推荐并保存了 '+r.model+'，编辑能力需单独测试。')
+});
+button('same',()=>{for(const k of ['vision','chat']){el('url'+k).value=val('urlimage');if(val('keyimage'))el('key'+k).value=val('keyimage')}say('已同步地址与新输入的密钥，请分别选择模型')});
+button('test',async()=>{
+ if(!confirm('使用合成测试图分别调用视觉、对话和生图接口，可能产生费用。继续？'))return;
+ await saveCfg();
+ for(const {id} of ROLES){
+  const x=el('msg'+id);x.textContent='测试中…';
+  try{x.textContent=(await post('test',{role:id})).message||'测试成功'}catch(e){x.textContent='测试失败：'+(e.message||String(e))}
+ }
+});
+async function engineState(){
+ const v=await api('engine');el('engineState').textContent=v.ok?'引擎就绪':'引擎未启动';el('btnEngineTop').hidden=v.ok;return v.ok
+}
+button('btnEngineTop',async()=>{await post('open-comfy');say('正在等待引擎');for(let i=0;i<65;i++){await new Promise(r=>setTimeout(r,3000));if(await engineState())return say('引擎就绪')}say('启动超时，请检查引擎')});
+function artFields(){return {proportion:val('proportion'),requirement:val('requirement'),master_prompt:val('masterPrompt'),character_lock:val('charLock'),habit_prompt:val('habitPrompt')}}
+async function next(n){
+ if(PAGE===0)await saveCfg();
+ if(n===2&&!PID)return say('请先放入角色立绘');
+ if(n===3&&working('polish'))return say('正在识别立绘，请等待提示词完成');
+ if(PID&&[1,2].includes(PAGE)&&!working('polish'))await post('art',artFields());
+ if(n===4&&!STATE.chosen)return say('请选定一张母版或使用原图');
+ if(n===5&&!STATE.layers?.length)return say('先完成形象工坊的拆层，再继续做表情和动作');
+ goPage(n)
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>next(+b.dataset.go));
+document.querySelectorAll('.step-strip[data-stepper] button[data-target]').forEach(btn=>btn.onclick=()=>{const strip=btn.closest('.step-strip');strip.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===btn));document.querySelector(btn.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'})});
+async function listProjects(){
+ const ids=await api('projects');
+ el('projectList').replaceChildren(new Option('打开已有项目…',''),...ids.map(id=>new Option(id,id)));
+ el('projectList').value=PID
+}
+function clearProject(){
+ ++seq;clearTimeout(tick);clearTimeout(outfitPollTimer);stopLive();
+ PID=INPUT=OUTFIT_RUN='';STATE={};STEP_DONE={};OUTFIT_STATE=null;
+ el('srcWrap').style.display=el('poseWrap').style.display='none';
+ el('sourceTools').hidden=true;el('requirement').value=defaultReq;
+ el('pidPill').textContent='新工程';el('projectList').value='';el('history').replaceChildren(new Option('版本记录',''));
+ el('charLock').value=el('habitPrompt').value=el('masterPrompt').value='';
+}
+async function openProject(id){
+ clearTimeout(tick);clearTimeout(outfitPollTimer);OUTFIT_RUN='';OUTFIT_STATE=null;outfitUiSig='';PID=id;localStorage.setItem('studio.pid',PID);STATE={};partSig=candidateSig=exprSig=formSig=outfitDraftSig=outfitReferenceSig=outfitResultSig=extraActionSig=null;
+ el('pidPill').textContent='项目 '+id;el('buildHint').textContent='';el('projectList').value=id;
+ el('history').value='';el('maskDetails').open=false;
+ await refresh(true);log('打开项目',id)
+ if(PID===id&&STATE.refreshDensity&&STATE.layers?.length&&!Object.values(STATE.jobs||{}).some(j=>j.status==='running')){
+   try{
+     await post('preview',packFields());
+     if(PID===id)await refresh()
+   }catch(e){say('旧预览更新失败，素材已保留。'+e.message)}
+ }
+}
+el('projectList').onchange=()=>{if(val('projectList'))StudioDesk.pick(val('projectList'))};
+el('history').onchange=async()=>{const key=val('history');if(!key||!confirm('恢复这份工作版本？当前结果也会保存。'))return;await post('history',{key});await openProject(PID)};
+async function upload(f,pose=false){
+ if(!f)return;if(pose)requirePid();
+ const draft=artFields(),keep=!PID||draft.requirement!==(STATE.art?.requirement||defaultReq);
+ const res=await api(pose?'pose-ref':'upload',{method:'POST',headers:{'X-Project':PID},body:f});
+ if(!pose&&keep)await post('art',{id:res.id,requirement:draft.requirement});
+ await listProjects();await openProject(res.id);if(!pose)await StudioDesk.created(res.id);else StudioDesk.progress();
+}
+for(const [k,input,pose] of [['drop','file',false],['poseDrop','poseFile',true]]){
+ el(k).onclick=()=>el(input).click();
+ el(input).onchange=e=>{upload(e.target.files[0],pose);e.target.value=''};
+ el(k).ondragover=e=>e.preventDefault();el(k).ondrop=e=>{e.preventDefault();upload(e.dataTransfer.files[0],pose)}
+}
+button('poseClear',async()=>{await post('pose-ref-clear');await refresh()});
+const IMAGE_JOB_OPS=new Set(['master','expr','redraw','outfit-generate','outfit-templates','extra-action-generate']);
+async function autoImageModelBeforeJob(force=false){
+ const r=await post('auto-model',{role:'image',force});
+ if(r.config)CFG=r.config;
+ if(r.model)el('modelimage').value=r.model;
+ status();await settingsApi?.refreshProviders();
+ return r
+}
+async function start(op,b={}){
+ requirePid();await saveCfg();
+ const local=op==='expr'&&b.items.every(k=>k==='talk'||(b.mode==='deform'&&!['sit','sleep','dizzy','thinking'].includes(k)));
+ if(IMAGE_JOB_OPS.has(op)&&!local)await autoImageModelBeforeJob();
+ await post(op,b);await refresh()
+}
+button('btnPolish',()=>start('polish',artFields()));
+const generate=n=>start('master',{...artFields(),count:Math.max(1,Math.min(8,n||num('candCount')||1)),size:val('genSize'),workers:Math.max(1,Math.min(3,num('workers')||1)),retries:Math.max(0,Math.min(2,num('retry')||0))});
+button('btnMaster',()=>generate(num('candCount')));
+button('cancelMaster',async()=>{await post('cancel',{kind:'master'});say('停止排队与后续重试，已发出的请求可能仍在处理')});
+async function choose(file){
+ if(STATE.chosen!==file&&STATE.layers?.length&&!confirm('更换母版会将旧图层和表情保存到历史版本，继续？'))return;
+ await post('choose',{file});await refresh();say('已确认，可进入拆层')
+}
+button('original',()=>choose(INPUT));
+for(const id of ['seeOriginal','compareOriginal'])button(id,()=>{requirePid();showModal(art(PID,STATE.original||INPUT),'上传原图')});
+button('toggleBlack',async()=>{
+ requirePid();
+ if(STATE.chosen===INPUT&&!confirm('切换参考图背景会取消原图选用，并把原图拆层保存到历史记录。继续？'))return;
+ const clean=!STATE.keyed;
+ await post('art',artFields());await post('reference',{clean});await refresh(true);
+ say(STATE.keyed?'已清理近黑背景':clean?'未找到可安全清理的黑底，保留当前图片':'已恢复上传原图')
+});
+el('proportion').onchange=async()=>{if(PID)try{await post('art',artFields());await refresh()}catch(e){say(e.message)}};
+function candidates(){
+ const box=el('cands'),cards=STATE.jobs?.master?.cards||[];
+ const sig=JSON.stringify([STATE.chosen,STATE.master_candidates,STATE.reviews,cards,working('master')]);
+ if(sig===candidateSig)return;
+ candidateSig=sig;box.replaceChildren();
+ const files=STATE.master_candidates||[];
+ for(const [i,file] of files.entries()){
+ const node=document.createElement('div');node.className='candidate'+(STATE.chosen===file?' sel':'');
+ node.setAttribute('role','button');node.tabIndex=0;node.setAttribute('aria-pressed',STATE.chosen===file);
+ node.onclick=()=>choose(file);node.onkeydown=e=>{if(e.target===node&&e.key==='Enter')choose(file)};
+ node.innerHTML='<img src="'+art(PID,file)+'"><b>候选 '+(i+1)+' · '+(STATE.chosen===file?'已选中':'点击选用')+'</b><div class="hint">'+(STATE.timings?.[file]?STATE.timings[file]+' 秒':'')+'</div>';
+ node.append(btn('放大',()=>showModal(art(PID,file),'候选 '+(i+1))),btn('AI 核对',async()=>{await saveCfg();await post('review',{file});await refresh()}));
+ const done=cards.find(c=>c.file===file);
+ if(done?.trace?.length)node.querySelector('.hint').textContent+=' · '+done.trace.join(' · ');
+ if(STATE.chosen!==file)node.append(btn('移除',async()=>{await post('remove',{file});await refresh()}));
+ const note=document.createElement('div');note.className='hint';note.textContent=STATE.reviews?.[file]||'';node.append(note);box.append(node);
+ }
+ for(const c of cards.filter(c=>!c.file)){
+ const node=document.createElement('div');node.className='candidate';node.style.cursor='default';
+ node.innerHTML='<b>任务 '+c.num+' · '+esc(c.state)+'</b><div class="hint">'+esc(c.error||'')+'</div><span data-time="'+(c.start||0)+'">'+(c.seconds||0)+' 秒</span>';
+ if(c.trace?.length){const info=document.createElement('div');info.className='hint';info.textContent=c.trace.join(' · ');node.append(info)}
+ if(c.seconds==null)node.append(btn('取消',()=>post('cancel',{kind:'master',key:c.key})));
+ else if(!working('master'))node.append(btn('补一张',()=>generate(1)));
+ box.append(node)
+ }
+ el('candHint').textContent=STATE.chosen===INPUT?'已选择原始立绘，图中手持物会一起拆层':STATE.chosen?'已选中候选 '+(files.indexOf(STATE.chosen)+1)+'，可继续拆层':'请选择母版'
+}
+function updateSplitAdvice(message=''){
+ const box=el('splitAdvice');if(!box)return;
+ const slow=el('spLama').value==='true'||num('spSteps')>20||num('spRes')>896;
+ box.hidden=!message&&!slow;
+ box.textContent=message||(slow?'当前设置包含补画或较高步数，可能耗时很久。建议先选“平衡档”，确认拆出的部件后再尝试高画质。':'平衡档通常适合先检查角色结构。补画会增加耗时，缺少明显空洞时建议保持关闭。')
+}
+el('preset').onchange=()=>{
+ if(val('preset')){const [resolution,steps,depth,lama]=val('preset').split(',');el('spRes').value=resolution;el('spSteps').value=steps;el('depth').value=depth;el('spLama').value=lama||'false'}
+ updateSplitAdvice()
+};
+el('spRes').oninput=el('spSteps').oninput=el('spLama').onchange=()=>{el('preset').value='';updateSplitAdvice()};
+button('btnSplit',()=>start('split'));
+button('useHabitSuggestion',()=>{
+ const prompt=String(STATE.art?.habit_prompt||'').trim();if(!prompt||prompt==='无')return say('没有可带入的动作线索');
+ el('extraPrompt').value=prompt;
+ if(!val('extraActionName').trim())el('extraActionName').value=/豆奶|牛奶|饮料|喝/.test(prompt)?'喝饮料':/玩偶|玩具|布偶/.test(prompt)?'抱玩偶':'参考图特色动作';
+ el('extraPrompt').scrollIntoView({behavior:'smooth',block:'center'});el('extraPrompt').focus();say('已带入特色动作描述，可以修改后保存或生成')
+});
+button('forceSplit',()=>start('split',{force:true}));
+button('recoverDetail',async()=>{
+ const undo=!!STATE.detailReport;
+ await post(undo?'undo-recover':'recover');await refresh(true);
+ say((undo?'已恢复拆层原片':'已按母版修复')+'，点击检查并合成预览')
+});
+async function reset(level){if(confirm('已安装的形象不受影响。确认重置并保留历史版本？')){await post('reset',{level});await openProject(PID);goPage(level==='all'?3:4)}}
+button('btnRedoSplit',()=>reset('layers'));button('btnResetAll',()=>reset('all'));
+document.querySelectorAll('[data-redo]').forEach(x=>x.onclick=()=>el(['','','btnPolish','btnMaster','forceSplit','btnExpr','btnTry'][x.dataset.redo]).click());
+async function change(data,preview=false){
+ await post('change',data);await refresh();if(preview)await compose()
+}
+button('btnResetParts',()=>change({op:'restore'}));
+button('applyMotion',async()=>{
+ await change({op:'motion',length:val('motionLength'),stride:num('motionStride'),wind:num('motionWind'),acting:num('motionActing'),lip:num('motionLip'),blush:num('motionBlush'),nose:val('motionNose'),transitions:el('motionTransitions').checked,follow:num('motionFollow'),poseEyes:el('motionPoseEyes').checked,breeze:el('motionBreeze').checked},true);
+ await tryMotion('walk')
+});
+button('applyArms',()=>change({op:'arms',order:val('armOrder')},true));
+button('tryWave',async()=>{
+ if(!live)await compose();
+ if(live){el('liveBtns').querySelector('[data-motion="wave"]')?.click();if(innerWidth<1000)el('live').scrollIntoView({block:'center'})}
+});
+async function applyLegSettings(prefix=''){
+ const id=s=>prefix?s==='legSide'?'exprLegSide':'expr'+s[0].toUpperCase()+s.slice(1):s;
+ const side=val(id('legSide'));
+ if(side==='custom'&&!STATE.layers.some(x=>x.name==='singleleg'))return say('请先手绘选出一条腿，或选择画面左腿、画面右腿');
+ const visible=new Set(STATE.layers.filter(x=>STATE.parts?.[x.name]?.visible!==false).map(x=>x.name));
+ if(!visible.has('legwear')&&!visible.has('singleleg')&&!(visible.has('footwear')&&visible.has('bottomwear')))return say('请先补齐腿部，或检查长裙下的独立鞋袜层');
+ await change({op:'legs',side,gap:num(id('legGap')),dx:num(id('legX')),dy:num(id('legY')),scale:num(id('legScale'))},true);
+ const hint=el('exprLegHint');if(hint)hint.textContent='已应用腿鞋设置。试走或试跑时检查两脚是否落地、腿是否交叉，再按需要微调间距和位置。';
+}
+button('applyLeg',()=>applyLegSettings());
+button('exprApplyLeg',()=>applyLegSettings('expr'));
+button('exprChooseLeg',()=>{goPage(4);el('newPart').value='singleleg';el('maskDetails').open=true;el('maskDetails').scrollIntoView({behavior:'smooth',block:'center'})});
+button('openLeg',()=>{el('newPart').value='singleleg';el('maskDetails').open=true;el('maskDetails').scrollIntoView({block:'center'})});
+function parts(){
+ const fixed=STATE.preview?.repaired||{};
+ const arms=STATE.preview?.arms||{};
+ const sig=JSON.stringify([STATE.layers,STATE.parts,STATE.legs,STATE.chosen,fixed,STATE.armOrder,arms,STATE.preview?.armReview,STATE.preview?.removed,STATE.quarantine,STATE.detailReport]);
+ if(sig===partSig)return;partSig=sig;
+ const excluded=Object.entries(STATE.quarantine||{});
+ const removed=new Set([...(STATE.preview?.removed||[]),...excluded.map(([k])=>k)]);
+ el('quarantine').hidden=!excluded.length;
+ el('qCount').textContent='已隔离 '+excluded.length+' 个异常图层 · 查看原片';
+ const q=el('qParts');q.replaceChildren();
+ for(const [name,reason] of excluded){
+   const l=STATE.layers.find(x=>x.name===name);
+   q.append(btn(name+' · '+reason,()=>showModal(art(PID,STATE.parts?.[name]?.src||l.file),name)));
+   if(l.suspect||(name==='objects'&&reason.includes('残影')))q.append(btn('保留 '+name,()=>change({op:'edit',part:name,keep:true})))
+ }
+ el('recoverDetail').textContent=STATE.detailReport?'关闭母版回填':'从母版恢复细节';
+ el('detailReport').hidden=!STATE.detailReport;
+ el('detailReport').textContent=STATE.detailReport?.message||'';
+ const layers=(STATE.layers||[]).filter(l=>!removed.has(l.name)).map(l=>fixed[l.name]||l);
+ for(const l of Object.values(fixed))if(!layers.some(x=>x.name===l.name))layers.push(l);
+ el('toolbox').hidden=!STATE.layers?.length;
+ if(el('splitPanel').dataset.pid!==PID||el('splitPanel').dataset.layers!==String(!!layers.length)){
+   el('splitPanel').open=!layers.length;
+   Object.assign(el('splitPanel').dataset,{pid:PID,layers:String(!!layers.length)});
+ }
+ el('partGrid').replaceChildren();el('partHint').textContent='';
+ el('armOrder').value=STATE.armOrder||'auto';
+ const armNotes=Object.entries(arms).sort((a,b)=>a[1].side.localeCompare(b[1].side)).map(([name,a])=>{
+ const z=STATE.parts?.[name]?.z;
+ return (a.side==='left'?'画面左臂':'画面右臂')+(z!=null?'自定层级 '+z:a.front?'在前':'在后')+(a.wave?'（挥手）':'')
+ });
+ el('armHint').textContent=armNotes.join(' · ')||(STATE.preview?'未找到独立手臂图层':'合成后查看手臂前后顺序');
+ const legs=STATE.legs||{};
+ for(const [id,k,d] of [['legSide','side','match'],['legGap','gap',0],['legX','dx',0],['legY','dy',0],['legScale','scale',1],['exprLegSide','side','match'],['exprLegGap','gap',0],['exprLegX','dx',0],['exprLegY','dy',0],['exprLegScale','scale',1]])el(id).value=legs[k]??d;
+ if(!STATE.layers?.length)return;
+ el('eraseFrom').replaceChildren(new Option('不擦除',''),...layers.map(l=>new Option(l.name,l.name)));
+ el('ref').src=art(PID,STATE.master_chosen||INPUT);el('ref').onclick=()=>showModal(el('ref').src,'母版');initBoard();
+ for(const l of layers){
+ const name=l.name,p=STATE.parts?.[name]||{},src=art(PID,fixed[name]?.file||p.src||l.file),on=p.visible!==false;
+ const card=document.createElement('div');card.className='part'+(on?'':' hidden');
+ card.innerHTML='<img src="'+src+'"><div class="nm">'+esc(arms[name]&&(!p.label||p.label===name)?(arms[name].side==='left'?'画面左臂':'画面右臂'):(p.label||name))+'</div><div class="meta">'+l.w+' × '+l.h+(l.repaired?' · 已找回':p.redrawn?' · 已编辑':'')+'</div>';
+ const thumb=card.querySelector('img');
+ if(Math.max(l.w,l.h)<48){
+   const bounds=p.bounds||l, face=STATE.layers.find(x=>x.name==='face');
+   if(face && /^(mouth|irides|eyebrow|eyewhite|eyelash|nose)/.test(name)){
+     const context=new Image(),size=STATE.canvas[0];
+     const base=art(PID,STATE.master_chosen||INPUT);
+     context.onload=()=>{
+       if(!card.isConnected)return;
+       const cv=document.createElement('canvas');cv.width=320;cv.height=232;
+       const ctx=cv.getContext('2d'),scale=size/Math.max(context.width,context.height);
+       const zoom=Math.min(280/face.w,206/face.h);
+       ctx.translate(160,116);ctx.scale(zoom,zoom);ctx.translate(-(face.left+face.right)/2,-(face.top+face.bottom)/2);
+       ctx.drawImage(context,(size-context.width*scale)/2,(size-context.height*scale)/2,context.width*scale,context.height*scale);
+       ctx.strokeStyle='#008674';ctx.lineWidth=3/zoom;ctx.strokeRect(bounds.left-3/zoom,bounds.top-3/zoom,bounds.w+6/zoom,bounds.h+6/zoom);
+       thumb.src=cv.toDataURL()
+     };
+     context.src=base;thumb.title='母版上的位置，点击查看独立图层';card.querySelector('.meta').textContent+=' · 母版定位'
+   }else{
+     thumb.style.objectFit='none';thumb.title='按实际像素展示，点击放大';card.querySelector('.meta').textContent+=' · 原尺寸'
+   }
+ }
+ thumb.onclick=()=>showModal(src,name);
+ const row=document.createElement('div');row.className='ops';
+ const edit=(patch)=>change({part:name,op:'edit',...patch});
+ row.append(btn(on?'隐藏':'显示',()=>edit({visible:!on})),btn('改名',()=>{const label=prompt('显示名称',p.label||name);if(label)return edit({label})}),
+ btn('层级',()=>{const v=prompt('数字越大越靠前，留空恢复默认',p.z??'');if(v!==null)return edit({z:v?Number(v):null})}),
+ btn('AI 重画',()=>{const instruction=prompt('重画此部件，将调用生图模型','保留原画风与轮廓，修复残缺');if(instruction)return start('redraw',{instruction,part:name,lock:val('charLock')})}),
+ btn('还原',()=>change({part:name,op:'reset'})));
+ addBinding(card,name,p,STATE.preview,patch=>change({part:name,op:'edit',...patch},true));
+ card.append(row);el('partGrid').append(card)
+ }
+ el('partHint').textContent='已拆出 '+layers.length+' 个部件。隐藏的部件不会入包。'
+}
+
+
+const board=el('board'),bc=board.getContext('2d'),mask=document.createElement('canvas'),mc=mask.getContext('2d');
+let down=null,baseImg=null;
+function initBoard(){
+ mask.width=board.width=STATE.canvas[0];mask.height=board.height=STATE.canvas[1];
+ baseImg=new Image();baseImg.onload=drawBoard;baseImg.src=el('ref').src
+}
+function drawBoard(){
+ if(!baseImg?.naturalWidth)return;
+ const w=board.width,h=board.height,k=Math.min(w/baseImg.width,h/baseImg.height);
+ bc.clearRect(0,0,w,h);bc.drawImage(baseImg,(w-baseImg.width*k)/2,(h-baseImg.height*k)/2,baseImg.width*k,baseImg.height*k);
+ bc.globalAlpha=.54;bc.drawImage(mask,0,0);bc.globalAlpha=1;
+ if(STATE.tailRoot){bc.fillStyle='#df3549';bc.beginPath();bc.arc(...STATE.tailRoot,7,0,7);bc.fill()}
+}
+function point(e){const r=board.getBoundingClientRect();return [(e.clientX-r.left)*board.width/r.width,(e.clientY-r.top)*board.height/r.height]}
+function mark(e){
+ if(!down)return;const [x,y]=point(e);
+ const mode=val('pen');mc.globalCompositeOperation=mode==='erase'?'destination-out':'source-over';mc.fillStyle=mc.strokeStyle='#00a781';
+ if(mode==='rect'){
+ mc.putImageData(down.old,0,0);mc.fillRect(down.x,down.y,x-down.x,y-down.y)
+ }else{
+ mc.lineWidth=num('brush');mc.lineCap='round';mc.beginPath();mc.moveTo(down.x,down.y);mc.lineTo(x,y);mc.stroke();down.x=x;down.y=y
+ }
+ drawBoard()
+}
+board.onpointerdown=e=>{
+ const [x,y]=point(e);
+ if(val('pen')==='pivot'){change({op:'root',point:[x,y]},true).then(drawBoard);return}
+ board.setPointerCapture(e.pointerId);down={x,y,old:mc.getImageData(0,0,mask.width,mask.height)};mark(e)
+};
+board.onpointermove=mark;board.onpointerup=board.onpointercancel=()=>down=null;
+button('clearMask',()=>{mc.clearRect(0,0,mask.width,mask.height);drawBoard()});
+button('extract',()=>change({op:'extract',mask:mask.toDataURL(),part:val('newPart'),eraseFrom:val('eraseFrom'),white:el('removeWhite').checked},true));
+const checks=()=>[...document.querySelectorAll('#exprList input')];
+function syncThinkingTools(){
+ const box=el('thinkingTools');if(!box)return;
+ const selected=checks().some(x=>x.value==='thinking'&&x.checked);
+ box.hidden=!selected;
+}
+function library(){
+ for(const g of ['expr','pose']){
+ const h=document.createElement('b');h.style.width='100%';h.textContent=g==='expr'?'面部与说话':'整图姿势 · 每项单独调用 AI';el('exprList').append(h);
+ for(const a of LIB.filter(a=>a.group===g)){
+ const x=document.createElement('label');
+ x.innerHTML='<input type="checkbox" value="'+a.id+'"> '+esc(a.label);
+ x.querySelector('input').onchange=syncThinkingTools;
+ el('exprList').append(x)
+ }
+ }
+ syncThinkingTools();
+}
+button('lipSet',()=>{el('exprMode').value='deform';checks().forEach(x=>x.checked=['happy','confused','cry'].includes(x.value));syncThinkingTools();say('已选中三种常用表情，使用本地素材，不会请求生图')});
+button('drawThinking',()=>expr(['thinking']));
+if(el('openOutfitWorkshop'))button('openOutfitWorkshop',()=>{goPage(7);say('已进入服饰工坊。这里保留角色基础形象，只处理服装和配件')});
+if(el('goOutfitWorkshop'))button('goOutfitWorkshop',()=>{goPage(7);say('已进入服饰工坊。这里保留角色基础形象，只处理服装和配件')});
+if(el('backExpressions'))button('backExpressions',()=>goPage(5));
+button('extraSoy',()=>{el('extraPrompt').value='同一角色自然地双手捧着一小盒豆奶，盒子大小约为角色头部的三分之一，吸管清楚地碰到嘴边，表现正在喝一口。手指简单自然地包住盒子，不要多出手指或手臂。盒子放在胸口偏下，不挡住眼睛、表情和头饰。保留原角色的发型、眼睛、服装、配色、花纹、身体比例和画风。只画一个角色和一盒饮料，不要添加文字、品牌标志、背景、第二个角色或多余道具。';say('已填入喝豆奶提示。重点锁定手、吸管、盒子大小和原角色外观')});
+button('extraProp',()=>{el('extraPrompt').value='角色从身后取出一个小道具握在手里展示，手指和道具轮廓清楚，不遮挡脸部和头饰。保持原角色全部设定，动作结束后道具消失。';say('已填入掏道具示例，选择一个整图姿势后即可生成')});
+button('extraClear',()=>{el('extraPrompt').value='';say('已清空额外动作提示')});
+button('essentials',()=>{checks().forEach(x=>x.checked=['happy','shy','angry','love','thinking','sit','sleep','dizzy'].includes(x.value));syncThinkingTools()});
+button('allFaces',()=>{checks().forEach(x=>x.checked=LIB.find(m=>m.id===x.value).group==='expr');syncThinkingTools()});
+button('clearFaces',()=>{checks().forEach(x=>x.checked=false);syncThinkingTools()});
+ let OUTFIT_RUN='',OUTFIT_STATE=null,outfitPollTimer=null,outfitUiSig='';
+ const OUTFIT_LABELS={clothing:'衣服',jewelry:'首饰',headwear:'头饰',socks:'袜子',shoes:'鞋子',accessory:'其他配件'};
+ function outfitStep(step){
+  const panels={start:'outfitPanelStart',reference:'outfitPanelReference',templates:'outfitPanelTemplates',split:'outfitPanelSplit',rig:'outfitPanelRig',publish:'outfitPanelPublish'};
+  if(step==='publish'&&OUTFIT_STATE?.preview&&!outfitPreviewCurrent()){step='rig';say('造型设置已变化，请重新绑骨并检查预览。')}
+  if(step!=='start'&&!OUTFIT_RUN){say('请先新建一份服饰制作方案');step='start'}
+  Object.entries(panels).forEach(([key,id])=>{const node=el(id);if(node)node.hidden=key!==step});
+  document.querySelectorAll('[data-outfit-go]').forEach(b=>b.classList.toggle('on',b.dataset.outfitGo===step));
+  if(PAGE===7)updateViewer();
+  const s=OUTFIT_STATE||{};const status=el('outfitBaseStatus');
+  if(status)status.textContent=OUTFIT_RUN?`${s.name||'未命名方案'} · ${OUTFIT_LABELS[s.category]||'配件'} · ${s.stage||'准备中'}`:'先打开一个已经完成母版制作的角色项目。';
+ }
+ function outfitJobsRunning(s){return Object.values(s?.jobs||{}).some(j=>j?.status==='running')}
+ function outfitPoll(){clearTimeout(outfitPollTimer);if(OUTFIT_RUN)outfitPollTimer=setTimeout(()=>refreshOutfitState(true),900)}
+ async function refreshOutfitState(poll=false){
+  if(!OUTFIT_RUN||!PID)return;
+  const id=PID,run=OUTFIT_RUN;
+  try{const next=await api('outfit-state?id='+encodeURIComponent(id)+'&run_id='+encodeURIComponent(run));
+  if(id!==PID||run!==OUTFIT_RUN)return;
+  OUTFIT_STATE=next;renderOutfitRun();if(outfitJobsRunning(OUTFIT_STATE))outfitPoll();else clearTimeout(outfitPollTimer)}catch(e){say(e.message||'服饰方案读取失败')}
+ }
+ function outfitBaseImage(path){return path?art(PID,path):''}
+ function renderOutfitRuns(rows){
+  const box=el('outfitRunList');if(!box)return;box.replaceChildren();
+  if(!Array.isArray(rows)||!rows.length){box.innerHTML='<div class="hint">还没有制作记录，先新建一份方案。</div>';return}
+  rows.forEach(r=>{const card=document.createElement('div');card.className='part';card.style.padding='10px 12px';
+   const title=document.createElement('div');title.className='nm';title.textContent=r.name||'未命名方案';
+   const meta=document.createElement('div');meta.className='meta';meta.textContent=(OUTFIT_LABELS[r.category]||r.category||'配件')+' · '+(r.stage||'准备中')+' · '+(r.updated||r.created||'');
+   const open=document.createElement('button');open.className=OUTFIT_RUN===r.id?'':'ghost';open.textContent=OUTFIT_RUN===r.id?'当前方案':'打开';open.disabled=OUTFIT_RUN===r.id;
+   open.onclick=async()=>{OUTFIT_RUN=r.id;OUTFIT_STATE=null;outfitUiSig='';updateViewer();await refreshOutfitState();if(OUTFIT_RUN!==r.id||!OUTFIT_STATE)return;await refreshOutfitRuns();outfitStep(OUTFIT_STATE?.stage==='built'?'rig':OUTFIT_STATE?.stage==='published'?'publish':OUTFIT_STATE?.chosen?'split':OUTFIT_STATE?.prompt?'templates':'reference')};
+   card.append(title,meta,open);box.append(card)
+  })
+ }
+ async function refreshOutfitRuns(){requirePid();const id=PID;const rows=await api('outfit-runs?id='+encodeURIComponent(id));if(PID===id)renderOutfitRuns(rows)}
+ function renderOutfitReferences(){
+  const box=el('outfitReferences');if(!box)return;box.replaceChildren();const refs=OUTFIT_STATE?.references||[];
+  if(!refs.length){box.innerHTML='<div class="hint">还没有参考图。上传后可以选定一张作为主要风格参考。</div>';return}
+  refs.forEach(r=>{const card=document.createElement('div');card.className='reference-card';
+   const im=document.createElement('img');im.src=outfitBaseImage(r.path);im.alt=r.name||'服饰参考图';im.onclick=()=>showModal(im.src,im.alt);
+   const lab=document.createElement('label');lab.innerHTML='<input type="radio" name="outfit-reference-choice" data-reference-id="'+esc(r.id)+'" '+(OUTFIT_STATE.active_reference_id===r.id?'checked':'')+'> 主要参考图';
+   lab.querySelector('input').onchange=async()=>{await post('outfit-reference-select',{run_id:OUTFIT_RUN,reference_id:r.id});await refreshOutfitState()};card.append(im,lab);box.append(card)
+  })
+ }
+ function renderOutfitCandidates(){
+  const box=el('outfitCandidates');if(!box)return;box.replaceChildren();const chosen=OUTFIT_STATE?.chosen?.key;
+  const rows=OUTFIT_STATE?.candidates||[];if(!rows.length){box.innerHTML='<div class="hint">还没有模板，请先确认提示词并生成。</div>';return}
+  rows.forEach((r,i)=>{const card=document.createElement('div');card.className='candidate'+(chosen===r.key?' sel':'');card.setAttribute('role','button');card.tabIndex=0;
+   card.innerHTML='<img src="'+outfitBaseImage(r.path)+'"><b>模板 '+(r.number||i+1)+' · '+(chosen===r.key?'已选中':'点击选用')+'</b><div class="hint">'+esc(r.created||'')+'</div>';
+   card.onclick=async()=>{if(chosen===r.key)return;await post('outfit-choose',{run_id:OUTFIT_RUN,key:r.key});await refreshOutfitState();say('模板已选中，下一步可以拆层')};
+   card.onkeydown=e=>{if(e.key==='Enter')card.click()};card.append(btn('放大',()=>showModal(outfitBaseImage(r.path),'服饰模板 '+(i+1))));box.append(card)
+  })
+ }
+ function renderOutfitParts(){
+  const box=el('outfitParts');if(!box)return;box.replaceChildren();const layers=OUTFIT_STATE?.layers||[],partsState=OUTFIT_STATE?.parts||{};
+  const missing=OUTFIT_STATE?.validation||[];el('outfitBuildWarnings').textContent=missing.length?'还需要处理：'+missing.join('；'):'部件检查通过，可以继续绑骨。';
+  if(!layers.length){box.innerHTML='<div class="hint">拆层后会在这里逐个检查部件。</div>';return}
+  layers.forEach(l=>{const p=partsState[l.name]||{},card=document.createElement('div');card.className='part'+(p.visible===false?' hidden':'');
+   const src=outfitBaseImage(p.src||l.file);card.innerHTML='<img src="'+src+'"><div class="nm">'+esc(p.label||l.name)+'</div><div class="meta">'+(l.w||'?')+' × '+(l.h||'?')+'</div>';
+   card.querySelector('img').onclick=()=>showModal(src,p.label||l.name);const ops=document.createElement('div');ops.className='ops';
+   ops.append(btn(p.visible===false?'显示':'隐藏',async()=>{await post('outfit-change',{run_id:OUTFIT_RUN,part:l.name,op:'edit',visible:p.visible===false});await refreshOutfitState()}));
+   ops.append(btn('层级',async()=>{const value=prompt('数字越大越靠前，留空恢复默认',p.z??'');if(value===null)return;await post('outfit-change',{run_id:OUTFIT_RUN,part:l.name,op:'edit',z:value===''?null:Number(value)});await refreshOutfitState()}));
+   addBinding(card,l.name,p,OUTFIT_STATE.preview,async patch=>{await post('outfit-change',{run_id:OUTFIT_RUN,part:l.name,op:'edit',...patch});await refreshOutfitState()});
+   card.append(ops);box.append(card)
+  });
+ }
+ function renderOutfitRun(){
+  if(!OUTFIT_STATE)return;const s=OUTFIT_STATE;const sig=JSON.stringify([s.updated,s.stage,s.assets,s.motion,s.references,s.candidates,s.chosen,s.layers,s.parts,s.validation,s.preview,s.jobs]);if(sig===outfitUiSig)return;outfitUiSig=sig;
+  if(el('outfitName'))el('outfitName').value=s.name||'';if(el('outfitCategory'))el('outfitCategory').value=s.category||'clothing';
+  if(el('outfitBrief'))el('outfitBrief').value=s.brief||'';if(el('outfitPrompt'))el('outfitPrompt').value=s.prompt||'';if(el('outfitPackName'))el('outfitPackName').value=s.name||'';if(el('outfitPackId'))el('outfitPackId').value=s.pack_id||'';if(el('outfitDensity'))el('outfitDensity').value=s.density||3.2;
+  renderOutfitReferences();renderOutfitCandidates();renderOutfitParts();
+  el('outfitHem').value=s.motion?.length||'auto';
+  el('outfitStride').value=s.motion?.stride??100;el('outfitWind').value=s.motion?.wind??100;
+  el('outfitFollow').value=s.motion?.follow??100;el('outfitBreeze').checked=s.breeze!==false;
+  el('outfitPoseEyes').checked=s.motion?.poseEyes!==false;
+  el('outfitTransitions').checked=s.motion?.transitions!==false;
+  el('outfitBridges').disabled=!el('outfitTransitions').checked||s.bridgeMissing?.length===0;
+  if(el('outfitBridges').disabled)el('outfitBridges').checked=false;
+  if(s.preview)el('outfitBuildWarnings').textContent=['当前步态 · '+({long:'长裙小步',short:'短裙自然步',free:'自然迈步'})[s.preview.motion.resolved],...(s.preview.warnings||[])].join('　');
+  const thumbs=el('outfitPoseThumbs');thumbs.replaceChildren();
+  for(const k of ['bend','sit','kneel','sleep','dizzy']){
+    if(s.bridgeMissing?.includes(k))continue;
+    const f=s.bridges?.[k]?.file||s.assets?.[k]?.[0]?.path;if(!f||!s.poseSource)continue;
+    const im=new Image();im.src=art(PID,f);im.style.cssText='width:100%;height:115px;object-fit:contain;cursor:zoom-in';
+    im.onclick=()=>showModal(im.src,'新服饰姿势');thumbs.append(im)
+  }
+  renderReview(s.preview,true);
+   for(const stage of ['prompt','templates','split','build'])paintJob('outfit-'+stage,s.jobs?.[stage]);
+  const preview=el('outfitBuildPreviewImage');if(preview){if(s.preview?.key){preview.src='/outfit-preview/'+PID+'/'+OUTFIT_RUN+'/'+s.preview.key+'/_preview.png';preview.hidden=false}else preview.hidden=true}
+  const result=el('outfitPublishResult');if(result)result.textContent=s.published_to?.length?'已安装或打包：'+s.published_to.join('、'):'';
+  outfitStep(s.stage==='built'||s.stage==='building'||s.jobs?.build?.status==='error'?'rig':s.stage==='published'?'publish':s.layers?.length?'split':s.chosen?'split':s.prompt?'templates':s.references?.length?'reference':'start');
+ }
+ button('makeWardrobe',async()=>{requirePid();if(!confirm('将用当前母版生成 1 张完整穿着的运动套装底稿，用于换装时定位四肢。继续？'))return;await start('wardrobe-base')});
+ button('outfitStart',async()=>{requirePid();const name=val('outfitName').trim(),category=val('outfitCategory');await post('outfit-start',{name,category,useBase:el('useWardrobe').checked}).then(r=>{OUTFIT_RUN=r.run_id;OUTFIT_STATE=r.state;outfitUiSig='';renderOutfitRun();outfitStep('reference');return r});await refreshOutfitRuns();say('已新建服饰制作方案')});
+ button('outfitRefreshRuns',refreshOutfitRuns);
+ button('outfitOpenProjects',()=>settingsApi?.open('projects'));
+ document.querySelectorAll('[data-outfit-go]').forEach(b=>b.onclick=async()=>{const step=b.dataset.outfitGo;if(step==='reference'&&OUTFIT_STATE?.references?.length){} if(step==='templates'&&(!OUTFIT_STATE?.prompt)){say('先生成并确认服饰提示词');return} if(step==='split'&&!OUTFIT_STATE?.chosen){say('先选定一张模板');return} if(step==='rig'&&!OUTFIT_STATE?.layers?.length){say('先完成拆层检查');return} if(step==='publish'&&!OUTFIT_STATE?.preview){say('先生成绑骨预览');return} outfitStep(step)});
+ button('uploadOutfitReference',()=>{if(!OUTFIT_RUN)return say('请先新建服饰制作方案');el('outfitReferenceFile').click()});
+ el('outfitReferenceFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{requirePid();if(!OUTFIT_RUN)throw Error('请先新建服饰制作方案');await api('outfit-reference-upload',{method:'POST',headers:{'X-Project':PID,'X-Outfit-Run':OUTFIT_RUN,'X-Reference-Name':file.name},body:file});await refreshOutfitState();say('服饰参考图已上传')}catch(err){say(err.message||'参考图上传失败')}finally{e.target.value=''}};
+ document.querySelectorAll('[data-outfit-category]').forEach(b=>b.onclick=()=>{if(el('outfitCategory'))el('outfitCategory').value=b.dataset.outfitCategory});
+  button('outfitWritePrompt',async()=>{requirePid();if(!OUTFIT_RUN)return say('请先新建服饰制作方案');const reference_id=OUTFIT_STATE?.active_reference_id||'';const brief=val('outfitBrief').trim();if(!brief)return say('先写清楚想制作什么');await saveCfg();await post('outfit-prompt',{run_id:OUTFIT_RUN,brief,reference_id});await refreshOutfitState();outfitPoll();say(reference_id?'提示词任务已提交，完成后请检查并进入模板生成':'纯文字服饰提示词任务已提交，完成后请检查并进入模板生成')});
+ button('outfitToTemplates',async()=>{if(!OUTFIT_STATE?.prompt)return say('请先生成提示词');outfitStep('templates')});
+ button('outfitGenerateTemplates',async()=>{requirePid();if(!OUTFIT_RUN||!OUTFIT_STATE?.prompt)return say('先生成并确认提示词');if(!confirm('将生成多张完整造型模板，可能产生模型费用。继续？'))return;await saveCfg();await autoImageModelBeforeJob();await post('outfit-templates',{run_id:OUTFIT_RUN,prompt:val('outfitPrompt').trim(),count:Math.max(1,Math.min(6,num('outfitCandidateCount')||3)),reference_id:OUTFIT_STATE.active_reference_id});await refreshOutfitState();say('服饰模板任务已提交');outfitPoll()});
+ button('outfitToSplit',async()=>{if(!OUTFIT_STATE?.chosen)return say('请先点选一张模板');outfitStep('split')});
+ button('outfitSplit',async()=>{if(!OUTFIT_RUN||!OUTFIT_STATE?.chosen)return say('请先选定模板');await saveCfg();await post('outfit-split',{run_id:OUTFIT_RUN});await refreshOutfitState();say('拆层任务已提交');outfitPoll()});
+ button('outfitCancelSplit',async()=>{if(OUTFIT_RUN)await post('outfit-cancel',{run_id:OUTFIT_RUN,stage:'split'});await refreshOutfitState()});
+ button('outfitToRig',async()=>{if(OUTFIT_STATE?.validation?.length)return say('请先处理部件检查中的问题');if(!OUTFIT_STATE?.layers?.length)return say('请先完成拆层');outfitStep('rig')});
+ button('outfitBuildPreview',async()=>{if(!OUTFIT_RUN)return say('请先新建方案');if(!OUTFIT_STATE?.layers?.length)return say('请先完成拆层');const generatePoses=el('outfitPoses').checked;const missing=['sit','sleep','dizzy'].filter(k=>!OUTFIT_STATE.poseSource||!OUTFIT_STATE.assets?.[k]?.length);
+ const generateBridges=el('outfitTransitions').checked&&el('outfitBridges').checked;
+ if(generateBridges&&!generatePoses&&missing.some(k=>k!=='dizzy'))return say('请同时勾选补做坐下与趴睡');
+ const amount=(generatePoses?missing.length:0)+(generateBridges?(OUTFIT_STATE.bridgeMissing?.length??2):0);
+ if(amount&&!confirm('将为这套服饰最多补做 '+amount+' 张动作图，可能产生模型费用。继续？'))return;
+ await post('outfit-preview',{run_id:OUTFIT_RUN,generatePoses,generateBridges,breeze:el('outfitBreeze').checked,motion:{transitions:el('outfitTransitions').checked,length:val('outfitHem'),stride:num('outfitStride'),wind:num('outfitWind'),follow:num('outfitFollow'),poseEyes:el('outfitPoseEyes').checked},name:val('outfitPackName').trim(),pack_id:val('outfitPackId').trim(),density:num('outfitDensity')});await refreshOutfitState();say('绑骨预览任务已提交');outfitPoll()});
+ el('outfitTransitions').onchange=()=>{
+   const b=el('outfitBridges');
+   b.disabled=!el('outfitTransitions').checked||OUTFIT_STATE?.bridgeMissing?.length===0;
+   if(b.disabled)b.checked=false;
+ };
+ button('outfitCancelBuild',async()=>{if(OUTFIT_RUN)await post('outfit-cancel',{run_id:OUTFIT_RUN,stage:'build'});await refreshOutfitState()});
+ button('outfitToPublish',async()=>{if(!OUTFIT_STATE?.preview)return say('请先生成预览');outfitStep('publish')});
+ async function publishOutfit(install){if(!outfitPreviewCurrent())return requestOutfitPreview();const reviewed=reviewedFor(OUTFIT_STATE.preview,true);
+  if(!reviewed)return;
+  if(install&&!confirm('将安装造型「'+OUTFIT_STATE.preview.name+'」到 '+CFG.install.target+'，继续？'))return;
+  const data={run_id:OUTFIT_RUN,key:OUTFIT_STATE.preview.key,install,reviewed};let result=await post('outfit-publish',data);if(result.confirm&&!confirm(result.error))return;if(result.confirm)result=await post('outfit-publish',{...data,replace:true});await refreshOutfitState();say(install?'服饰包已安装':'服饰包已打包')}
+ button('outfitPackOnly',()=>publishOutfit(false));button('outfitExportZip',()=>exportFigure(true));button('outfitInstall',()=>publishOutfit(true));
+function renderExtraActions(){
+ const box=el('extraActions');if(!box)return;const actions=STATE.extra_actions||[],sig=JSON.stringify(actions);if(extraActionSig===sig)return;extraActionSig=sig;box.replaceChildren();
+ if(!actions.length){box.innerHTML='<div class="hint">还没有特色动作。保存后会出现在这里。</div>';return}
+ const triggerLabels={random_idle:'空闲时随机',click:'轻点角色',mood:'空闲时切换表情',manual:'只手动测试'};
+ for(const a of actions){
+  const card=document.createElement('div');card.className='part';card.style.padding='10px 12px';
+  if(a.path){const im=new Image();im.src=art(PID,a.path);im.title=a.name||'特色动作';im.style.width='100%';im.style.height='140px';im.style.objectFit='contain';im.onclick=()=>showModal(im.src,im.title);card.append(im)}
+  const title=document.createElement('div');title.className='nm';title.textContent=a.name||'未命名动作';
+  const meta=document.createElement('div');meta.className='meta';
+  meta.textContent=(a.status==='approved'?'已加入动作包':a.status==='draft'?'文字草稿':'等待确认')+' · '+(triggerLabels[a.trigger]||'手动')+(a.trigger!=='manual'?' · '+(a.chance||18)+'%':'');
+  const text=document.createElement('div');text.className='hint';text.style.padding='0 9px 7px';text.textContent=a.prompt||'';
+  const ops=document.createElement('div');ops.className='ops';
+  const use=document.createElement('button');use.className='ghost';use.textContent='填入描述';use.onclick=()=>{el('extraActionName').value=a.name||'';el('extraPrompt').value=a.prompt||'';el('extraActionTrigger').value=a.trigger||'random_idle';el('extraActionTrigger').onchange();el('extraActionChance').value=a.chance||18;el('extraActionChanceValue').textContent=(a.chance||18)+'%'};
+  const del=document.createElement('button');del.className='ghost';del.textContent='删除';del.onclick=async()=>{if(!confirm('删除这条特色动作？'))return;await post('extra-action-delete',{action_id:a.id});await refresh()};
+  ops.append(use);
+  if(a.path)ops.append(btn('调整触发',()=>editActionTrigger(card,a)));
+  if(a.path&&a.status!=='approved'){const approve=document.createElement('button');approve.textContent='加入动作包';approve.onclick=async()=>{await post('extra-action-approve',{action_id:a.id});await refresh();say('已加入动作包，请点击「测试动作」查看效果')};ops.append(approve)}
+  ops.append(del);
+  if(a.status==='approved'){
+   const play=document.createElement('button');play.className='ghost';play.textContent='测试动作';
+   play.onclick=async()=>{
+    play.disabled=true;
+    try{
+     stopTour(true);
+     if(!live||liveKey!==STATE.preview?.key)await compose();
+     if(!live?.body?.triggerAction)return say('当前实时预览没有特色动作触发接口');
+     if(!live.body.triggerAction('action_'+a.id))return say('角色包里找不到这个动作，请重新合成预览');
+     say('正在实时测试 '+(a.name||'特色动作'))
+    }catch(e){say(e.message||String(e))}
+    finally{play.disabled=false}
+   };
+   ops.append(play);
+   const code=document.createElement('code');code.textContent='action-'+a.id;code.className='action-id';card.append(code);
+  }
+  card.append(title,meta,text,ops);box.append(card)
+ }
+}
+el('extraActionChance').oninput=()=>el('extraActionChanceValue').textContent=val('extraActionChance')+'%';
+button('saveExtraAction',async()=>{requirePid();const name=val('extraActionName').trim(),prompt=val('extraPrompt').trim();if(!name)return say('先填写动作名称');if(!prompt)return say('先写清楚动作或道具描述');await post('extra-action-save',{name,prompt,trigger:val('extraActionTrigger'),chance:num('extraActionChance')});await refresh();say('特色动作已保存')});
+button('generateExtraAction',async()=>{requirePid();const name=val('extraActionName').trim(),prompt=val('extraPrompt').trim();if(!name)return say('先填写动作名称');if(!prompt)return say('先写清楚动作或道具描述');if(!confirm('将调用生图模型绘制一张完整角色特色动作预览，可能产生费用。继续？'))return;await start('extra-action-generate',{name,prompt,trigger:val('extraActionTrigger'),chance:num('extraActionChance')});say('已提交动作生成任务，完成后请检查预览')});
+button('cancelExtraAction',()=>post('cancel',{kind:'extra-action-generate'}));
+function expr(items){
+ if(!items.length)return say('先勾选要生成的表情或姿势');
+ const mode=val('exprMode');
+ const poseIds=new Set(['thinking','sit','sleep','dizzy']);
+ const calls=items.filter(id=>id!=='talk'&&(poseIds.has(id)||mode!=='deform')).length;
+ const rig=STATE.performance;
+ const replacing=items.some(k=>['sit','dizzy','sleep'].includes(k)&&rig?.[k]&&rig[k]===STATE.assets?.[k]?.[0]?.path);
+ const notice=replacing?' 重画会替换粉铃现有的动作素材，相关姿势会改用整图播放。建议先导出当前 ZIP。':'';
+ if(calls>0&&!confirm('将请求 AI 绘制 '+calls+' 张素材，可能产生费用。已通过检查的旧版会保留在版本记录中。'+notice+'继续？'))return;
+ return start('expr',{items,mode,thinkingPose:items.includes('thinking'),thinkingHand:val('thinkingHand'),lock:val('charLock')})
+}
+button('fillBridge',async()=>{
+ const count=bridgeMissing().length;
+ if(!count)return say('已具备过渡素材');
+ if(!STATE.assets?.sit?.length||!STATE.assets?.sleep?.length)return say('请先生成坐姿与趴睡');
+ if(!confirm('按当前母版补画 '+count+' 张过渡，使用已配置的生图服务。完成后重新合成预览。继续？'))return;
+ await start('expr',{bridges:true,items:['sit']})
+});
+function bridgeMissing(){
+ if(Array.isArray(STATE.bridgeMissing))return STATE.bridgeMissing;
+ const a=STATE.assets||{},r=STATE.performance||{},sit=a.sit?.[0]?.path;
+ return ['bend','kneel'].filter(k=>{
+   if(r.version===1&&r.split===STATE.splitKey&&r.sit===sit&&(k==='bend'||r.sleep===a.sleep?.[0]?.path))return false;
+   const b=STATE.bridges?.[k];
+   return !b?.file||b.source?.[0]!==STATE.master_chosen||b.source?.[1]!==sit||k==='kneel'&&b.source?.[2]!==a.sleep?.[0]?.path
+ })
+}
+button('btnExpr',()=>expr(checks().filter(x=>x.checked).map(x=>x.value)));
+button('cancelExpr',()=>post('cancel',{kind:'expr'}));
+function renderAssets(){
+ const sig=JSON.stringify([STATE.assets,STATE.errors]);if(exprSig===sig)return;exprSig=sig;
+ const out=el('exprGrid');out.replaceChildren();
+ for(const a of LIB){
+ const assets=STATE.assets?.[a.id]||[],err=STATE.errors?.[a.id];if(!assets.length&&!err)continue;
+ const row=document.createElement('div');row.className='exprrow';
+ row.innerHTML='<b>'+esc(a.label)+'</b> '+(err?'<span style="color:#af3325">'+esc(err)+'</span>':'');
+ if(assets.some(v=>v.source==='ai-mouth'))row.append(' · AI 精绘嘴型 ');
+ if(a.id==='thinking'&&assets.length&&assets[0].target)row.append(' · 旧版面部，重做可生成托腮整图 ');
+ if(a.id==='thinking'&&assets[0]?.hand)row.append(assets[0].hand==='left'?' · 画面左侧 ':' · 画面右侧 ');
+ if(assets.length&&a.id!=='talk')row.append(btn(a.group==='pose'?'试动作':'试表情',async()=>{
+   if(!live)await compose();
+   if(a.group==='pose'){el('whichPose').value=a.id;poseFields()}
+   el('liveBtns').querySelector('[data-motion="'+a.id+'"]')?.click()
+ }));
+ row.append(btn('单独重做',()=>expr([a.id])),btn('移除',async()=>{await post('discard',{eid:a.id});await refresh()}),document.createElement('br'));
+ for(const v of assets){const im=new Image();im.src=art(PID,v.path);im.title=v.target||v.id;im.onclick=()=>showModal(im.src,im.title);row.append(im)}
+ out.append(row)
+ }
+}
+function poseFields(){
+ const p=STATE.poses?.[val('whichPose')]||{};el('poseX').value=p.x||0;el('poseY').value=p.y||0;el('poseScale').value=p.scale||1
+}
+el('whichPose').onchange=poseFields;
+button('setPose',async()=>{const pose=val('whichPose');await change({op:'pose',pose,x:num('poseX'),y:num('poseY'),scale:Math.max(.3,Math.min(1.8,num('poseScale')))},true);live?.body.do(pose)});
+function stopLive(){
+ stopTour(false);
+ el('tourStatus').textContent='站立 → 走跑 → 挥手 → 说话 → 睡觉';
+ if(live){cancelAnimationFrame(live.raf);live.body.dispose();live.observer.disconnect();live=null}
+ liveKey='';el('stage').replaceChildren()
+}
+function viewedPreview(){
+ if(PAGE!==7)return STATE.preview;
+ if(!OUTFIT_RUN||OUTFIT_STATE?.id!==OUTFIT_RUN||OUTFIT_STATE.project_id!==PID)return null;
+ if(el('outfitPanelRig').hidden&&el('outfitPanelPublish').hidden)return null;
+ return OUTFIT_STATE.preview
+}
+function updateViewer(){
+ const selected=viewedPreview(),enabled=(PAGE>=4&&PAGE<=7)||PAGE===9;
+ if(liveKey&&liveKey!==selected?.key)stopLive();
+ const isLive=enabled&&!!live;
+ el('stage').hidden=el('controls').hidden=!isLive;
+ const im=el('preview');im.style.display=(!isLive&&INPUT)?'block':'none';
+ if(INPUT&&!isLive){
+ const path=art(PID,(PAGE===7&&OUTFIT_STATE?.chosen?.path)||STATE.master_chosen||INPUT);
+ if(im.getAttribute('src')!==path)im.src=path;
+ im.onclick=()=>showModal(path,'参考图')
+ }
+ el('stageMsg').textContent=isLive?(PAGE===7?'新服饰试播 · '+OUTFIT_STATE.name:'原生动作测试'):PAGE===7&&OUTFIT_STATE?.chosen?'新服饰模板':STATE.chosen?'当前母版':INPUT?'角色参考图':'上传角色后在此查看';
+ if(isLive)live.body.resize();else if(enabled&&selected&&!liveKey)startLive()
+}
+const motions={stand:'站立',walk:'走路',run:'跑步',jump:'跳跃',hop:'小跳',wave:'挥手',wind:'起一阵风',turn:'转身',look:'环顾',nod:'点头',shake:'摇头',spin:'转圈',bow:'鞠躬',shiver:'发抖',dance:'跳舞',flap:'扑腾'};
+async function tryMotion(word){
+ if(!live)await compose();
+ if(!live?.body)return say('请先检查并合成预览');
+ el('liveBtns').querySelector('[data-motion="'+word+'"]')?.click()
+}
+for(const [id,word] of [['tryWalk','walk'],['tryRun','run'],['exprLegWalk','walk'],['exprLegRun','run']])button(id,()=>tryMotion(word));
+let pendingLive;
+function startLive(){
+ const prev=viewedPreview();if(!prev)return;
+ if(liveKey===prev.key&&(live||pendingLive))return pendingLive;
+ const task=loadLive().finally(()=>{if(pendingLive===task)pendingLive=null});
+ pendingLive=task;
+ return pendingLive
+}
+async function loadLive(){
+ const prev=viewedPreview();if(!prev||liveKey===prev.key)return;
+ stopLive();liveKey=prev.key;
+ const prefix=PAGE===7?'/outfit-preview/'+PID+'/'+OUTFIT_RUN+'/':'/preview/'+PID+'/';
+ const base=new URL(prefix+prev.key+'/',location.href),stage=el('stage');
+ stage.hidden=false;
+ try{
+ const [kit,entry,model]=await Promise.all([import('/kit/body.js'),import(base+'figure.js'),fetch(base+'model.json').then(r=>r.json())]);
+ if(liveKey!==prev.key)return;
+ const bounds=()=>({W:stage.clientWidth,H:stage.clientHeight,floorY:stage.clientHeight*.88,S:Math.min(stage.clientHeight*.77/256,stage.clientWidth/310)});
+ const host={root:stage,bounds,emit:()=>{},sound:()=>{},start:{x:stage.clientWidth*.5}};
+ const body=await entry.createCharmingBody(base,{host,kit,model});
+ if(liveKey!==prev.key){body.dispose();return}
+ body.set({roam:'off'});body.resize();
+ const ctrl=el('liveBtns');ctrl.replaceChildren();
+ const overlay=document.createElement('canvas');overlay.id='overlay';stage.append(overlay);
+ const observer=new ResizeObserver(()=>body.resize());observer.observe(stage);
+ const obj=live={body,observer,raf:0,talkUntil:0,elapsed:0};let last=performance.now();
+ el('tourStatus').textContent=tourHint(obj);
+ for(const action of body.customActions||[]){
+ const b=btn(action.name,()=>{
+   stopTour(true);
+   if(!body.triggerAction(action.id))return say('请等角色落地再试');
+   ctrl.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))
+ });
+ if(action.sips)b.title=(action.sips===1?'拿出果汁，抿一口再收起':'喝三口，摇摇空盒，失望地收起')+' · '+action.seconds+' 秒';
+ b.dataset.motion=action.id;ctrl.append(b)
+ }
+ for(const [id,label] of Object.entries({...motions,...Object.fromEntries(LIB.map(v=>[v.id,v.label])),neutral:'平静'})){
+ const b=btn(label,()=>{
+ stopTour(true);
+ const play=()=>{
+   if(live!==obj)return;
+   if(id==='talk'){body.do('stand');obj.talkUntil=obj.elapsed+2400}
+   else {
+     if(id==='neutral'||LIB.some(x=>x.id===id&&x.group==='expr')||id==='thinking')body.do('stand');
+     if(!body.do(id))say('当前动作还在进行，请落地后再试')
+   }
+ };
+ const current=body.layout()?.mode;
+ if(!['stand','sit','dizzy','sleep'].includes(id)&&['sit','sleep','dizzy','wake'].includes(current)){
+   if(current!=='wake')body.do('stand');
+   obj.afterWake=play;
+ }else play();
+ ctrl.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))
+ });b.dataset.motion=id;ctrl.append(b)
+ }
+ for(const kind of ['down','move','up','cancel','leave'])stage['onpointer'+kind]=e=>{
+ if(kind==='down'){stopTour(true);stage.setPointerCapture(e.pointerId)}
+ const r=stage.getBoundingClientRect();body.pointer(kind,{x:e.clientX-r.left,y:e.clientY-r.top,t:performance.now()})
+ };
+ function draw(t){
+ if(live!==obj)return;
+ const speed=el('slow').checked?.32:1;
+ const dt=Math.min(.05,Math.max(.001,(t-last)/1000))*speed;last=t;
+ if((PAGE>=4&&PAGE<=7)||PAGE===9){
+ obj.elapsed+=dt*1000;
+ if(obj.elapsed<obj.talkUntil&&Math.sin(obj.elapsed*.026)>.8)body.talk();
+ body.step(dt,true);
+ if(tour?.stage===obj&&obj.elapsed>=tour.until)tour.next();
+ if(obj.afterWake&&body.layout()?.mode==='idle'){
+   const play=obj.afterWake;obj.afterWake=null;play()
+ }
+ if(el('joints').checked||el('boxes').checked){
+ overlay.width=stage.clientWidth;overlay.height=stage.clientHeight;const ctx=overlay.getContext('2d');
+ if(el('boxes').checked)for(const p of model.parts.filter(p=>!p.hiddenByDefault)){
+ const [x,y,w,h]=p.box,a=body.toStage(x,y),b=body.toStage(x+w,y+h);ctx.strokeStyle='#168870aa';ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y)}
+ if(el('joints').checked)for(const p of Object.values(model.pivots)){const a=body.toStage(...p);ctx.beginPath();ctx.arc(a.x,a.y,3,0,7);ctx.fillStyle='#d84e35';ctx.fill()}
+ }else if(overlay.width)overlay.width=0
+ }
+ obj.raf=requestAnimationFrame(draw)
+ }
+ updateViewer();obj.raf=requestAnimationFrame(draw)
+ }catch(e){if(liveKey!==prev.key)return;stopLive();liveKey=prev.key;updateViewer();say('实时预览不可用。请确认 Coopanion 的 kit 路径可访问，或检查本机 WebGL。'+(e.message?' '+e.message:''))}
+}
+function packFields(){return {name:val('packName').trim(),pack_id:val('packId').trim(),density:num('packDensity')}}
+async function compose(){
+ requirePid();const id=PID,fields=packFields();
+ if(!(fields.density>=1&&fields.density<=6))throw Error('贴图密度请填写 1 到 6 之间的数字');
+ el('stageMsg').textContent='正在合成…';await post('preview',fields);
+ if(id!==PID)return;await refresh();
+ if(id!==PID)return;
+ if(STATE.preview&&!val('packId').trim())el('packId').value=STATE.preview.pack_id;
+ if(STATE.preview&&!val('packName').trim())el('packName').value=STATE.preview.name;
+ await startLive()
+}
+for(const k of ['compose','btnTry','tryFaces','gotoLive'])button(k,async()=>{await compose();if(k!=='compose'||innerWidth<1000)el('live').scrollIntoView({block:'center'})});
+async function publish(install){
+ const v=STATE.preview;
+ if(!packPreviewCurrent()){await compose();say('已更新预览，请核对后再点一次');return}
+ const reviewed=reviewedFor(v,false);
+ if(!reviewed)return;
+ const options={install,key:v.key,reviewed};
+ if(install&&!confirm('将安装到 '+CFG.install.target+'\\'+v.pack_id+'\n请确认已检查外观与动作。继续？'))return;
+ let r=await post('publish',options);
+ if(r.confirm){if(!confirm(r.error))return;r=await post('publish',{...options,replace:true})}
+ el('buildHint').textContent=(install?'已安装，请在桌宠中重新选择形象\n':'已打包\n')+r.target+(r.backups.length?'\n备份 '+r.backups.join('\n'):'');await refresh()
+}
+button('btnBuild',()=>publish(true));button('btnPack',()=>publish(false));button('btnExportZip',()=>exportFigure(false));
+let shown='';
+async function chooseStudioDirectory(kind,current){
+ if(!window.chrome?.webview){
+  const result=await post('choose-directory',{kind,current:String(current||'')});
+  return String(result.path||'');
+ }
+ return new Promise((resolve,reject)=>{
+  const requestId='path-'+Date.now()+'-'+Math.random().toString(16).slice(2);
+  const listener=e=>{
+   let message=e.data;
+   if(typeof message==='string'){try{message=JSON.parse(message)}catch(_){return}}
+   if(message?.requestId!==requestId)return;
+   window.chrome.webview.removeEventListener('message',listener);clearTimeout(timer);
+   if(message.path)resolve(message.path);else if(message.canceled)resolve('');else reject(Error(message.error||'选择目录失败'));
+  };
+  const timer=setTimeout(()=>{window.chrome.webview.removeEventListener('message',listener);reject(Error('目录选择超时'))},120000);
+  window.chrome.webview.addEventListener('message',listener);
+  window.chrome.webview.postMessage({type:'studio.chooseDirectory',requestId,kind,current:String(current||'')});
+ });
+}
+function mountStudioSettings(){
+ if(!window.StudioSettings?.mount)return;
+ settingsApi=window.StudioSettings.mount({
+  getAppearance:()=>workspaceSettings,
+  onAppearanceChange:applyWorkspaceSettings,
+  getProviders:()=>Object.entries(CFG?.providers||{}).map(([role,p])=>({role,label:p.label||({image:'生图模型',vision:'视觉模型',chat:'对话模型'}[role]),base_url:p.base_url||'',model:p.model||'',ready:!!p.ready})),
+  onMountModels:container=>{
+   const card=document.querySelector('#page-0 .card');
+   container.append(card);
+  },
+  onEditProvider:role=>{
+   const input=el('url'+role);
+   input.scrollIntoView({block:'center'});
+   input.focus({preventScroll:true});
+   input.select();
+  },
+  listProjects:()=>api('project-list'),
+  getActiveProjectId:()=>PID,
+  onOpenProject:id=>setTimeout(()=>StudioDesk.pick(id),0),
+  onRenameProject:(id,name)=>post('project-rename',{id,name}),
+  onArchiveProject:id=>post('project-archive',{id}),
+  onRestoreProject:id=>post('project-restore',{id}),
+  onNewProject:()=>setTimeout(()=>StudioDesk.newProject(),0),
+  getPaths:()=>api('paths'),
+  onChoosePath:(kind,current)=>chooseStudioDirectory(kind,current),
+  onSavePaths:async paths=>{
+   await post('config',{install:{target:paths.install},split:{output_dir:paths.split_output}});
+   CFG=await api('config');el('destination').textContent='安装目录 '+CFG.install.target;
+  }
+ });
+}
+async function refresh(full=false){
+ const id=PID,request=++seq;clearTimeout(tick);
+ if(!id)return;
+ const st=await api('state?id='+id);if(request!==seq||id!==PID)return;
+ STATE=st;INPUT=st.input;
+ el('sourceTools').hidden=false;el('toggleBlack').textContent=st.keyed?'恢复黑底':'检测黑底';
+ el('keyHint').textContent=st.keyed?'黑底已转透明，模型使用白底副本。':'保留上传图背景';
+ const artSig=JSON.stringify(st.art);if(formSig!==artSig||full){
+ formSig=artSig;el('proportion').value=st.art?.proportion||'chibi';el('requirement').value=st.art?.requirement||defaultReq;el('charLock').value=st.art?.character_lock||'';el('masterPrompt').value=st.art?.master_prompt||'';el('habitPrompt').value=st.art?.habit_prompt||''
+ }
+ const habit=String(st.art?.habit_prompt||'').trim(),habitCard=el('habitSuggestionCard');
+ habitCard.hidden=!habit||habit==='无';el('habitSuggestionText').textContent=habit&&habit!=='无'?habit:'';
+ if(full){
+ el('motionLip').value=st.motion?.lip??100;el('motionBlush').value=st.motion?.blush??100;el('motionNose').value=st.motion?.nose||'auto';el('motionTransitions').checked=st.motion?.transitions!==false;
+ el('motionActing').value=st.motion?.acting??100;el('motionFollow').value=st.motion?.follow??100;el('motionPoseEyes').checked=st.motion?.poseEyes!==false;
+ el('motionLength').value=st.motion?.length||'auto';el('motionStride').value=st.motion?.stride??100;el('motionWind').value=st.motion?.wind??100;el('motionBreeze').checked=st.breeze!==false;
+ el('thinkingHand').value=st.assets?.thinking?.[0]?.hand==='left'?'left':'right';
+ stopLive();shown='';el('srcWrap').style.display='block';el('srcImg').src=art(id,INPUT);
+ el('packId').value=st.pack_id||'pet-'+id;el('packName').value=st.pack_name||'';el('packDensity').value=st.preview?.density||st.refreshDensity||CFG.pack.density;poseFields();checks().forEach(x=>x.checked=false);syncThinkingTools()
+ }
+ el('poseWrap').style.display=st.poseRef?'block':'none';
+ if(st.poseRef&&full){el('poseImg').src=art(id,'pose_ref.png');el('poseImg').onclick=()=>showModal(el('poseImg').src,'外观补充参考')}
+ el('history').replaceChildren(new Option('版本记录',''),...(st.versions||[]).map(v=>new Option(v.label,v.key)));
+ for(const [n,k] of [[1,'upload'],[2,'polish'],[3,'master'],[4,'split'],[6,'build']])STEP_DONE[n]=st.steps[k]==='done';
+ STEP_DONE[5]=st.steps.expr==='done'||Object.keys(st.assets||{}).length>0||st.extra_actions?.some(x=>x.status==='approved');STEP_DONE[7]=false;
+ paintNav();
+ for(const k of ['polish','master','expr','split','outfit-generate','extra-action-generate'])paintJob(k,st.jobs?.[k]);
+ const re=st.jobs?.redraw;if(re&&re.status!=='done')el('partHint').textContent=re.error||re.message;
+ candidates();parts();renderAssets();renderExtraActions();StudioDesk.progress();
+ const guide=st.wardrobeBase,guideJob=st.jobs?.['wardrobe-base'];
+ el('wardrobeImage').hidden=el('wardrobeToggle').hidden=!guide;
+ if(guide){el('wardrobeImage').src=art(id,guide);el('wardrobeImage').onclick=()=>showModal(art(id,guide),'换装底稿')}
+ el('makeWardrobe').hidden=!!guide;el('makeWardrobe').disabled=working('wardrobe-base')||working('auto');
+ el('wardrobeNote').textContent=guide?'补全遮挡的四肢，仅用作新衣服的位置参考。':guideJob?.error||guideJob?.message||'长裙挡住腿时，可先补画一张穿运动套装的全身参考。';
+ if(PAGE===7&&PID){refreshOutfitRuns().catch(()=>{});if(OUTFIT_RUN)refreshOutfitState().catch(()=>{})}
+ const prev=st.preview;
+ const track=prev?.transitions||{},need=bridgeMissing(),enabled=st.motion?.transitions!==false;
+ el('fillBridge').hidden=!enabled||!need.length;
+ el('bridgeSummary').textContent=!enabled?'过渡已关闭，可在拆层部件的「表情、步幅与微风」中开启。':track.mode==='calibrated'?'保留当前母版的分层动作。':(need.length?'先用本地骨骼过渡。可补画 '+need.map(k=>k==='bend'?'半蹲':'跪撑').join('、')+'。':'中间姿势已备好。请在右侧试播，注意头饰和脚底。');
+ el('bridgeProof').replaceChildren();
+ for(const k of ['bend','kneel']){
+   const path=st.bridges?.[k]?.file;
+   if(enabled&&path&&!need.includes(k)){
+     const label=k==='bend'?'查看半蹲':'查看跪撑';
+     el('bridgeProof').append(btn(label,()=>showModal(art(id,path),label)))
+   }
+ }
+ el('poseEyesHint').textContent=prev?.poseEyes?'已匹配两眼。坐姿会眨眼，摔晕时漩涡会转动。':st.motion?.poseEyes===false?'已使用原始姿势图。':'坐姿和摔晕的双眼位置及漩涡纹路匹配后自动启用。未匹配时保留原画。';
+ el('motionSummary').textContent=prev?.motion?'当前步态 · '+({long:'长裙，缩小步幅与抬脚高度',short:'短裙，自然迈步',free:'其他下装，自然迈步'})[prev.motion.resolved]:'自动按当前裙摆到脚底的距离选择步态。';
+ renderReview(prev,false);
+ el('generateExtraAction').disabled=working('extra-action-generate');
+ el('btnMaster').disabled=working('master');el('drawThinking').disabled=el('btnExpr').disabled=working('expr');el('btnSplit').disabled=el('forceSplit').disabled=working('split');
+ if(shown!==(prev?.key||'-')){
+ shown=prev?.key||'-';stopLive();
+ el('stand').hidden=!prev;el('sideImages').replaceChildren();
+ renderComparison(prev);
+ el('warning').textContent=(prev?.warnings||[]).join('\n')||(!prev?'编辑后点击「检查并合成预览」':'');
+ el('warnBox').style.display=prev?.warnings.length?'block':'none';el('warnList').textContent=el('warning').textContent;
+ if(prev){
+ el('stand').src=prev.aligned?art(id,prev.aligned):'/preview/'+id+'/'+prev.key+'/_preview.png';el('stand').onclick=()=>showModal('/preview/'+id+'/'+prev.key+'/_preview.png','站姿 · 完整范围');
+ showLegSources(prev);
+ if((PAGE>=4&&PAGE<=6)||PAGE===9)await startLive()
+ }
+ }
+ updateViewer();
+ if(Object.values(st.jobs||{}).some(j=>j.status==='running'))tick=setTimeout(()=>refresh(),1300)
+}
+(async()=>{
+  initReview();buildNav();CFG=await api('config');defaultReq=CFG.requirement;configForm();await loadWorkspaceSettings();mountStudioSettings();status();
+ el('requirement').value=defaultReq;
+ for(const [k,v] of Object.entries({spRes:CFG.split.resolution,spSteps:CFG.split.steps,depth:CFG.split.depth,spLama:String(CFG.split.lama),packDensity:CFG.pack.density,workers:CFG.master.workers||1,retry:CFG.master.retries,candCount:CFG.master.candidates,genSize:CFG.master.size,timeout:CFG.providers.image.timeout}))el(k).value=v;
+ const selected=[CFG.split.resolution,CFG.split.steps,CFG.split.depth,CFG.split.lama].join(',');
+ el('preset').value=Array.from(el('preset').options).some(o=>o.value===selected)?selected:'';
+ updateSplitAdvice();
+ el('destination').textContent='安装目录 '+CFG.install.target;
+ LIB=await api('library');library();await listProjects();engineState().catch(()=>{});
+ await StudioDesk.init();
+ log('形象工坊已就绪')
+})();
+
+
+el('uploadPose').onclick=()=>el('poseAsset').click();
+el('poseAsset').onchange=e=>{
+ const file=e.target.files[0];if(!file)return;
+ const eid=val('whichPose'),reader=new FileReader();
+ reader.onload=async()=>{await post('asset-upload',{eid,data:reader.result});await refresh();await compose();live?.body.do(eid)};
+ reader.readAsDataURL(file);e.target.value='';
+};
+setInterval(()=>document.querySelectorAll('[data-time]').forEach(z=>{
+ const t=+z.dataset.time;if(t&&z.parentNode.querySelector('button')?.textContent==='取消')z.textContent=Math.max(0,Math.floor(Date.now()/1000-t))+' 秒'
+}),1000)
+
+</script></body></html>
+
