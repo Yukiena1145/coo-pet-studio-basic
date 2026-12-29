@@ -23,6 +23,35 @@ def pose_sheet(eid):
         d.polygon([(175,26),(305,26),(340,150),(310,270),(320,475),(265,475),(240,315),(215,475),(160,475),(170,270),(140,150)],fill='pink')
     return im
 
+class MasterCandidates(unittest.TestCase):
+    def test_request_overrides_master_defaults_and_limits_retries(self):
+        saved=dict(candidates=2,workers=1,retries=1,size='768x1024')
+        # Fail every attempt before submission so the exact retry budget is observable.
+        for settings,request,count,attempts,size in [
+            ({},{},3,2,'1024x1536'),
+            (saved,{},2,2,'768x1024'),
+            (saved,dict(count=1,workers=1,retries=0),1,1,'768x1024'),
+            (saved,dict(count=1,retries=2,size='512x768'),1,3,'512x768'),
+            (dict(candidates=1,retries=0),{},1,1,'1024x1536'),
+            (saved,dict(count=0,retries=-1),1,1,'768x1024'),
+            (dict(candidates=9,retries=5),{},8,3,'1024x1536'),
+        ]:
+            with self.subTest(settings=settings,request=request), tempfile.TemporaryDirectory() as tmp:
+                d=Path(tmp)
+                job=s.Job(d,'master')
+                provider=dict(base_url='https://example.invalid',api_key='',model='mock',timeout=1)
+                error=s.llm.ApiError('preflight failed',retry_safe=True)
+                with (patch.object(s,'load',return_value={'art':{}}),
+                      patch.object(s,'provider',return_value=provider),
+                      patch.object(config,'load',return_value={'master':settings}),
+                      patch.object(s.time,'sleep'),
+                      patch.object(s.llm,'gen_image',side_effect=error) as api):
+                    with self.assertRaisesRegex(ValueError,'preflight failed'):
+                        s.candidates(job,d,request)
+                self.assertEqual(len(job.cards),count)
+                self.assertEqual(api.call_count,count*attempts)
+                self.assertEqual({call.kwargs['size'] for call in api.call_args_list},{size})
+
 class Studio(unittest.TestCase):
     def test_leg_cloning_removes_wide_skirt_hem_from_leg_source(self):
         folder=Path(tempfile.mkdtemp())
