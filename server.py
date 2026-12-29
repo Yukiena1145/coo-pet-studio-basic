@@ -706,10 +706,12 @@ def candidates(j,d,b):
     if (d/'pose_ref.png').is_file():
         prompt=('主参考图和外观补充图仅经过视觉识别，下面的文字已提取其中固定服饰、配色、发型和配件。'
                 '不要重现任何上传图的动作、手持物互动或身体朝向；只根据文字设计外观，并严格采用统一母版站姿。\n'+prompt)
-    n=max(1,min(8,int(b.get('count',3))))
     cfg_master=config.load().get('master',{})
+    n=max(1,min(8,int(b.get('count',cfg_master.get('candidates',3)))))
     workers=max(1,min(3,int(b.get('workers',cfg_master.get('workers',1)))))
-    attempts=max(3,max(0,min(2,int(b.get('retries',1))))+1)
+    retries=max(0,min(2,int(b.get('retries',cfg_master.get('retries',1)))))
+    attempts=1+retries
+    size=b.get('size') or cfg_master.get('size') or '1024x1536'
     keys=[uid() for _ in range(n)]
     with j.lock:
         for i,key in enumerate(keys):j.cards[key]=dict(key=key,num=i+1,state='排队',trace=[])
@@ -741,7 +743,7 @@ def candidates(j,d,b):
                             # preserve bent limbs and carried props despite pose text.
                             # Vision already extracted fixed appearance in polish(),
                             # so master generation uses that description without the image.
-                            blobs=llm.gen_image(c['base_url'],c['api_key'],c['model'],attempt_prompt,image=None,size=b.get('size') or '1024x1536',timeout=c['timeout'],trace=report)
+                            blobs=llm.gen_image(c['base_url'],c['api_key'],c['model'],attempt_prompt,image=None,size=size,timeout=c['timeout'],trace=report)
                         except llm.ApiError as exc:
                             if exc.status in (401,403,407,404,405,429):blocked.set()
                             raise
